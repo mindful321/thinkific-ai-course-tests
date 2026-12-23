@@ -57,7 +57,8 @@ test.describe('Pages bundle: public summary of live runs', { tag: ['@offline'] }
       ['spaces-only name shows the reason', 'live-phone-iphone', 'passed', 0],
       ['reorder lessons', 'stubbed-ai', 'flaky', 1],
     ]);
-    expect(laneCounts(rows).get('live')).toEqual({ passed: 2, failed: 0, flaky: 0, skipped: 0 });
+    // The test.fail() run is an expected failure, not a pass.
+    expect(laneCounts(rows).get('live')).toEqual({ passed: 1, failed: 0, flaky: 0, skipped: 0, expectedFailures: 1 });
   });
 
   test('the published table drops issue details, errors and known-issue tests', async () => {
@@ -66,7 +67,8 @@ test.describe('Pages bundle: public summary of live runs', { tag: ['@offline'] }
     expect(html).not.toContain('planted-school');
     expect(html).not.toContain('title-only create makes nothing');
     expect(html).not.toContain('spaces-only name shows the reason');
-    expect(html).toContain('2 more tests are linked to known product issues');
+    expect(html).toContain('2 more test runs are linked to known product issues: 1 failed as expected');
+    expect(html).toContain('1 passed (the issue is checked inside an otherwise passing test)');
     expect(html).toContain('CUJ-1 create a course');
   });
 

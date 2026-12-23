@@ -8,6 +8,7 @@
       "durationMs": 19389,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": []
     },
     {
@@ -17,6 +18,7 @@
       "durationMs": 5922,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-AI-FAILURE"
       ]
@@ -28,6 +30,7 @@
       "durationMs": 38240,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-CHAPTERS"
       ]
@@ -39,6 +42,7 @@
       "durationMs": 62092,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-NAME-BOUNDARY"
       ]
@@ -50,6 +54,7 @@
       "durationMs": 23482,
       "retries": 0,
       "knownIssue": true,
+      "expectedFailure": true,
       "requirements": [
         "REQ-NAME-BOUNDARY"
       ]
@@ -61,6 +66,7 @@
       "durationMs": 28440,
       "retries": 0,
       "knownIssue": true,
+      "expectedFailure": false,
       "requirements": [
         "REQ-NAME-BOUNDARY"
       ]
@@ -72,6 +78,7 @@
       "durationMs": 39159,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-CREATE-AI"
       ]
@@ -83,6 +90,7 @@
       "durationMs": 46882,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-CREATE-AI"
       ]
@@ -94,6 +102,7 @@
       "durationMs": 39308,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-CREATE-AI"
       ]
@@ -105,6 +114,7 @@
       "durationMs": 41720,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-CREATE-AI"
       ]
@@ -116,6 +126,7 @@
       "durationMs": 41926,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-CREATE-AI"
       ]
@@ -127,6 +138,7 @@
       "durationMs": 12797,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-DESCRIPTION-BOUNDARY"
       ]
@@ -138,6 +150,7 @@
       "durationMs": 1788,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -149,6 +162,7 @@
       "durationMs": 1816,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -160,6 +174,7 @@
       "durationMs": 10749,
       "retries": 0,
       "knownIssue": true,
+      "expectedFailure": true,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -171,6 +186,7 @@
       "durationMs": 4052,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -182,6 +198,7 @@
       "durationMs": 2980,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -193,6 +210,7 @@
       "durationMs": 12369,
       "retries": 0,
       "knownIssue": true,
+      "expectedFailure": true,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -204,6 +222,7 @@
       "durationMs": 2491,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -215,6 +234,7 @@
       "durationMs": 2380,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -226,6 +246,7 @@
       "durationMs": 11098,
       "retries": 0,
       "knownIssue": true,
+      "expectedFailure": true,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -237,6 +258,7 @@
       "durationMs": 2354,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -248,6 +270,7 @@
       "durationMs": 2263,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -259,6 +282,7 @@
       "durationMs": 11682,
       "retries": 0,
       "knownIssue": true,
+      "expectedFailure": true,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -270,6 +294,7 @@
       "durationMs": 2784,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -281,6 +306,7 @@
       "durationMs": 2510,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -292,6 +318,7 @@
       "durationMs": 10698,
       "retries": 0,
       "knownIssue": true,
+      "expectedFailure": true,
       "requirements": [
         "REQ-VALIDATION"
       ]
@@ -303,6 +330,7 @@
       "durationMs": 33072,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-CREATE-ONCE"
       ]
@@ -314,6 +342,7 @@
       "durationMs": 36621,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-INTERRUPT"
       ]
@@ -325,6 +354,7 @@
       "durationMs": 40298,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-INTERRUPT"
       ]
@@ -336,6 +366,7 @@
       "durationMs": 23443,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-INTERRUPT"
       ]
@@ -347,6 +378,7 @@
       "durationMs": 31575,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-KEYBOARD-CREATE"
       ]
@@ -358,6 +390,7 @@
       "durationMs": 24855,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-SCRATCH"
       ]
@@ -369,6 +402,7 @@
       "durationMs": 27532,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-REORDER"
       ]
@@ -380,6 +414,7 @@
       "durationMs": 24294,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-DELETE"
       ]
@@ -391,6 +426,7 @@
       "durationMs": 26271,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-LESSON-CONTENT"
       ]
@@ -402,6 +438,7 @@
       "durationMs": 42267,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-PUBLISH"
       ]
@@ -413,6 +450,7 @@
       "durationMs": 15370,
       "retries": 0,
       "knownIssue": true,
+      "expectedFailure": true,
       "requirements": [
         "REQ-PUBLISH"
       ]
@@ -424,6 +462,7 @@
       "durationMs": 36881,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-REGENERATE"
       ]
@@ -435,6 +474,7 @@
       "durationMs": 36374,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-TEXT-SAFE"
       ]
@@ -446,6 +486,7 @@
       "durationMs": 2980,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-AUTH-1"
       ]
@@ -457,6 +498,7 @@
       "durationMs": 3658,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-AUTH-1"
       ]
@@ -468,6 +510,7 @@
       "durationMs": 3782,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-AUTH-1"
       ]
@@ -479,6 +522,7 @@
       "durationMs": 3029,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-AUTH-1"
       ]
@@ -490,6 +534,7 @@
       "durationMs": 3986,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-AUTH-1"
       ]
@@ -501,6 +546,7 @@
       "durationMs": 35495,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-UPDATE-OUTLINE"
       ]
@@ -512,6 +558,7 @@
       "durationMs": 41811,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-UPDATE-OUTLINE"
       ]
@@ -523,6 +570,7 @@
       "durationMs": 42158,
       "retries": 0,
       "knownIssue": false,
+      "expectedFailure": false,
       "requirements": [
         "REQ-UPDATE-OUTLINE"
       ]

@@ -34,6 +34,7 @@ export type TestRow = {
   durationMs: number;
   retries: number;
   knownIssue: boolean; // tagged @known-issue or marked test.fail(): linked to a privately reported product issue
+  expectedFailure: boolean; // marked test.fail() and did fail: Playwright reports it as "expected", not a pass
   annotations: { type: string; description?: string }[];
 };
 
@@ -71,6 +72,7 @@ function toRow(title: string, lane: string, status: string, results: JsonResult[
     durationMs: results.reduce((a, r) => a + (r.duration ?? 0), 0),
     retries: Math.max(0, ...results.map((r) => r.retry ?? 0)),
     knownIssue: tags.includes('@known-issue') || annotations.some((a) => a.type === 'fail'),
+    expectedFailure: status === 'expected' && annotations.some((a) => a.type === 'fail'),
     annotations,
   };
 }
@@ -135,11 +137,15 @@ export function rowsFromHtmlReport(html: string): { rows: TestRow[]; startTime?:
 
 // ---------- summaries ----------
 
+type LaneCount = Record<Outcome, number> & { expectedFailures: number };
+
+/** "passed" excludes expected failures, which get their own count. */
 export function laneCounts(rows: TestRow[]) {
-  const lanes = new Map<string, Record<Outcome, number>>();
+  const lanes = new Map<string, LaneCount>();
   for (const r of rows) {
-    const c = lanes.get(r.lane) ?? { passed: 0, failed: 0, flaky: 0, skipped: 0 };
-    c[r.outcome]++;
+    const c = lanes.get(r.lane) ?? { passed: 0, failed: 0, flaky: 0, skipped: 0, expectedFailures: 0 };
+    if (r.expectedFailure) c.expectedFailures++;
+    else c[r.outcome]++;
     lanes.set(r.lane, c);
   }
   return lanes;
@@ -159,14 +165,25 @@ export function a11ySummary(rows: TestRow[]) {
 const fmtDuration = (ms: number) => (ms >= 60_000 ? `${(ms / 60_000).toFixed(1)} min` : `${Math.round(ms / 1000)} s`);
 
 function laneTable(rows: TestRow[]) {
-  const body = [...laneCounts(rows).entries()]
+  const lanes = [...laneCounts(rows).entries()];
+  const showExpected = lanes.some(([, c]) => c.expectedFailures > 0);
+  const body = lanes
     .map(
       ([lane, c]) =>
         `<tr><td><span class="tag">${esc(lane)}</span> ${esc(LANE_LABELS[lane] ?? '')}</td>` +
-        `<td>${c.passed}</td><td>${c.failed}</td><td>${c.flaky}</td><td>${c.skipped}</td></tr>`,
+        `<td>${c.passed}</td>${showExpected ? `<td>${c.expectedFailures}</td>` : ''}<td>${c.failed}</td><td>${c.flaky}</td><td>${c.skipped}</td></tr>`,
     )
     .join('');
-  return `<table><thead><tr><th>Lane</th><th>Passed</th><th>Failed</th><th>Flaky</th><th>Skipped</th></tr></thead><tbody>${body}</tbody></table>`;
+  const total = (k: keyof LaneCount) => lanes.reduce((a, [, c]) => a + c[k], 0);
+  const foot =
+    lanes.length > 1
+      ? `<tfoot><tr><th>Total (${rows.length})</th><th>${total('passed')}</th>${showExpected ? `<th>${total('expectedFailures')}</th>` : ''}` +
+        `<th>${total('failed')}</th><th>${total('flaky')}</th><th>${total('skipped')}</th></tr></tfoot>`
+      : '';
+  return (
+    `<table><thead><tr><th>Lane</th><th>Passed</th>${showExpected ? '<th>Failed as expected (known issue)</th>' : ''}` +
+    `<th>Failed</th><th>Flaky</th><th>Skipped</th></tr></thead><tbody>${body}</tbody>${foot}</table>`
+  );
 }
 
 /** Public test list: title, lane, result, time, retries. Known-issue tests are left out and counted. */
@@ -180,9 +197,17 @@ export function testTable(rows: TestRow[]) {
         `<td>${fmtDuration(r.durationMs)}</td><td>${r.retries}</td></tr>`,
     )
     .join('');
+  const expected = rows.filter((r) => r.knownIssue && r.expectedFailure).length;
+  const passedKnown = rows.filter((r) => r.knownIssue && !r.expectedFailure && r.outcome === 'passed').length;
+  const breakdown = [
+    expected ? `${expected} failed as expected (each is marked test.fail() because the product currently gets it wrong)` : '',
+    passedKnown ? `${passedKnown} passed (the issue is checked inside an otherwise passing test)` : '',
+  ]
+    .filter(Boolean)
+    .join(' and ');
   const note = hidden
-    ? `<p class="muted">${hidden} more test${hidden > 1 ? 's are' : ' is'} linked to known product issues. ` +
-      `${hidden > 1 ? 'They are' : 'It is'} counted in the lane totals above and reported privately rather than listed here.</p>`
+    ? `<p class="muted">${hidden} more test run${hidden > 1 ? 's are' : ' is'} linked to known product issues: ${breakdown}. ` +
+      `They are counted in the lane totals above and reported privately rather than listed here.</p>`
     : '';
   return `<table><thead><tr><th>Test</th><th>Lane</th><th>Result</th><th>Time</th><th>Retries</th></tr></thead><tbody>${body}</tbody></table>${note}`;
 }
@@ -247,6 +272,7 @@ export function summarize(html: string): EvidenceSummary {
       durationMs: r.durationMs,
       retries: r.retries,
       knownIssue: r.knownIssue,
+      expectedFailure: r.expectedFailure,
       requirements: requirementsOf(r),
     })),
     a11y: a11ySummary(rows),
