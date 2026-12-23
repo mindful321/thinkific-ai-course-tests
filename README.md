@@ -121,7 +121,8 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
   ids are on `data-qa`, so `testIdAttribute` is set to that.
 - **Retries cover infrastructure errors only** (crashes, network resets). A failed assertion is never retried.
 - **Known product issues are expected failures (`test.fail()`)** tagged `@known-issue` with an issue id, so the suite stays green while the bug
-  exists and turns red when it's fixed, prompting removal.
+  exists and turns red when it's fixed, prompting removal. An expected failure would also count as "as expected" if
+  its setup broke, so after each run the failing step is checked: every one fails inside its `ORACLE:` step.
 - **Blank courses run one at a time** under a Playwright lock, because creating several at once on one shared account was unreliable.
   The rest of the suite runs in parallel.
 - **Failure answers from the AI service are faked in our own browser, never sent to Thinkific.** Rate limits,
