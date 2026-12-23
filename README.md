@@ -14,7 +14,7 @@ what the preview showed is exactly what was saved and is still there in a fresh 
 
 ## Three ways to review this
 
-1. **Read the results (2 minutes, nothing to install).** The GitHub Pages report shows the latest CI run and a
+1. **Read the results (2 minutes, nothing to install).** The [GitHub Pages report](https://mindful321.github.io/thinkific-ai-course-tests/) shows the latest CI run and a
    summary of the latest live run. That summary is in `evidence/2026-12-23/` (`summary.json`, and `RUN.md` for
    what was run, where, and the result). The full HTML report of the live run is kept out of the public repo
    because it shows the test school's address and admin screens.
