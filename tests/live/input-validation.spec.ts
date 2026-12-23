@@ -1,7 +1,7 @@
 import { test, expect, oracle, requirement } from '../../src/fixtures';
 import { OutlineBuilderPage } from '../../src/pages/OutlineBuilderPage';
+import { CourseBuilderPage } from '../../src/pages/CourseBuilderPage';
 import { CoursesListPage } from '../../src/pages/CoursesListPage';
-import { deleteCourseLater } from '../../src/fixtures/journeys';
 
 /** No generation is triggered here, so these cost no AI calls. */
 test.describe('CUJ-4 input validation', {
@@ -52,11 +52,17 @@ test.describe('CUJ-4 input validation', {
     await outline.nameInput.fill(name);
     await outline.createButton.click();
 
-    // If the app does create a course anyway, it navigates to the builder: delete it afterwards
-    // and let the oracle fail. A short negative wait is the only way to see a navigation that shouldn't happen.
-    const navigated = await page.waitForURL(/\/manage\/courses\/\d+/, { timeout: 5_000 }).then(() => true, () => false);
-    const created = navigated ? /\/manage\/courses\/(\d+)/.exec(page.url())?.[1] : undefined;
-    if (created) deleteCourseLater(cleanup, created);
+    // If the app does create a course anyway, it navigates to the builder. The id is read when cleanup runs,
+    // not now, because on slower browsers the navigation can land after the oracle has already failed.
+    cleanup('delete the course if one was created', async (cleanupPage) => {
+      const created = /\/manage\/courses\/(\d+)/.exec(page.url())?.[1];
+      if (!created) return;
+      const builder = new CourseBuilderPage(cleanupPage);
+      await builder.open(created);
+      await builder.deleteCourse();
+    });
+    // A short negative wait is the only way to see a navigation that shouldn't happen.
+    await page.waitForURL(/\/manage\/courses\/\d+/, { timeout: 5_000 }).catch(() => undefined);
 
     await oracle('no-course-created', async () => {
       await expect(page).toHaveURL(/\/hub\/courses\/outline/);

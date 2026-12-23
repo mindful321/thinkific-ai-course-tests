@@ -196,6 +196,20 @@ export class CourseBuilderPage {
     return url;
   }
 
+  /**
+   * Observed: after a published course is edited, the top bar shows "Publish changes" and visitors keep
+   * seeing the last published version until it is clicked.
+   */
+  get publishChangesButton(): Locator {
+    return this.page.getByRole('button', { name: 'Publish changes' }).locator('visible=true');
+  }
+
+  /** Observed: no confirmation; sends PublishCourseContent and shows "Successfully published changes". */
+  async publishChanges(): Promise<void> {
+    await this.publishChangesButton.click();
+    await expect(this.page.getByRole('status').filter({ hasText: 'Successfully published changes' })).toBeVisible({ timeout: 60_000 });
+  }
+
   /** Publish menu > Unpublish > confirm. Waits until the menu offers "Publish" again. */
   async unpublish(): Promise<void> {
     await this.publishMenu.click();

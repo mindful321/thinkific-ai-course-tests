@@ -99,3 +99,18 @@ Observed on the live school before the tests were written.
   page keeps waiting, and the build completes once it returns.
 - **Phone sizes (Pixel 7, iPhone 15).** The curriculum is hidden behind "Toggle course navigation" in the lesson
   editor, "Course settings" moves into a "Menu", and the page heading reads "Edit <course name>".
+
+## 2026-12-23 (later): failure answers, sessions, two tabs, publishing edits
+
+- **Faking failure answers.** `fakeOperations()` in `src/fixtures/ai-stub.ts` answers chosen GraphQL operations
+  on `/private/graphql` and `/api/graphql` inside the test browser and counts them. Nothing modified is sent to
+  Thinkific. Generation is `CreatePromptExecution` then a polled `PromptExecution`; creating is `CreateCourse`.
+- **Session end.** Clearing cookies in a copied context, then Build, shows the generation error region; the
+  form keeps both fields.
+- **Retitle after Build.** The name field stays editable after the preview appears.
+- **Two tabs.** Each tab keeps its own copy of the tree until reload. A second tab is opened with
+  `context.newPage()` so both share the session.
+- **Lesson and chapter names.** Rename boxes: "New lesson name", "New chapter name". Empty or spaces closes the
+  box and keeps the old name; 256 characters shows "255 characters max" inline.
+- **Editing a published course.** The top bar shows a "Publish changes" button. Clicking it sends
+  `PublishCourseContent` then polls `JobStatus`, and a status region reads "Successfully published changes".

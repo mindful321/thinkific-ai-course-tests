@@ -1,12 +1,12 @@
 # Live run of 2026-12-23
 
-- **What:** every live project: Chromium (`live`, all 22 live tests), the stubbed-AI lane, and a smaller set on
+- **What:** every live project: Chromium (`live`, all 34 live tests), the stubbed-AI lane, and a smaller set on
   Firefox, WebKit (Safari's engine), an Android phone size (Pixel 7) and an iPhone size (iPhone 15).
-  48 tests in all.
+  67 tests in all.
 - **Where:** a cloud container (Linux), not GitHub Actions. Thinkific's Cloudflare check blocks GitHub-hosted
   runners before the sign-in page loads. That was confirmed with one sign-in run, no attempt was made to get past
   it, and Thinkific's recruiting team agreed to running the live tests outside GitHub.
-- **Result:** 48 of 48 as expected in 13.3 minutes, none retried: 41 passed, and the 7 runs of tests tagged
+- **Result:** 67 of 67 as expected in 17.7 minutes, none retried: 54 passed, and the 13 runs of tests tagged
   `@known-issue` failed as expected. The janitor found 0 leftover test courses afterwards.
 - **Published here:** `summary.json` (title, lane, result, time, retries per test) and `run.json`. The full HTML
   report is kept out of the public repo because it shows the test school's address and admin screens.

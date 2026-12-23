@@ -54,6 +54,13 @@ what the preview showed is exactly what was saved and is still there in a fresh 
 | 13 | Publish, then unpublish | live | A logged-out visitor sees exactly the built title and curriculum; after unpublishing the curriculum is gone. One test is an expected failure for a known issue |
 | 14 | Chapters: add, add below, reorder by keyboard, delete | live | The order persists after a reload, and deleting a chapter removes its lessons |
 | 15 | Code-like text in the title, description and a lesson name | live | Nothing runs (harmless markers only set a flag), no browser dialog opens, and the text is shown as text or with the markup removed |
+| 16 | Bad answers from the AI service: rate limit, server error, a status check that keeps failing, malformed, empty and huge outlines, markup in titles, a slow reply, a failed create | stubbed AI | The user sees an error or a usable preview, keeps their input, and nothing is created twice. Three tests are expected failures for known issues |
+| 17 | The session ends mid-task | live | The input is kept, an error is shown and no course is created |
+| 18 | Edit the title after Build, then Create | live | The course gets the title shown on screen. Expected failure for a known issue |
+| 19 | Two tabs on the same course | live | A rename conflict saves one of the two names, never a mix. Adding a lesson to a chapter deleted in the other tab is an expected failure for a known issue |
+| 20 | Lesson and chapter names: empty, spaces, 255 and 256 characters | live | Empty keeps the old name, 255 saves whole, 256 is refused with a message, checked after a reload |
+| 21 | Edit a published course | live | Visitors keep seeing the published version until "Publish changes", then see the edit. One test is an expected failure for a known issue |
+| 22 | Hostile and unusual prompts: prompt injection, French, "200 chapters" | live | The outline stays well formed with no raw JSON or markup; language and chapter count are reported |
 | – | Course name boundaries: 255, 256, 1,000 characters, empty, spaces, accents and emoji | live | Two of these track known issues |
 | – | Description of 20,000 characters | live | Still builds a well-formed outline |
 | – | Accessibility scans of three screens | stubbed AI | Report only: axe results attached, never fails |
@@ -95,6 +102,8 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
 | REQ-PUBLISH | tests/live/publishing |
 | REQ-CHAPTERS | tests/live/chapters |
 | REQ-TEXT-SAFE | tests/live/script-text |
+| REQ-AI-ROBUST | tests/stubbed/ai-bad-responses, tests/live/hostile-prompts |
+| REQ-SESSION, REQ-CONCURRENT, REQ-NAME-BOUNDARY (lessons, chapters), REQ-PUBLISH (edits) | tests/live/robustness |
 
 ## Decisions and trade-offs
 
@@ -112,7 +121,10 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
   exists and turns red when it's fixed, prompting removal.
 - **Blank courses run one at a time** under a Playwright lock, because creating several at once on one shared account was unreliable.
   The rest of the suite runs in parallel.
-- **About 12 real AI generations for the Chromium suite, and 2 more per other browser or phone size**, to keep load on Thinkific's model low. Journeys that don't need
+- **Failure answers from the AI service are faked in our own browser, never sent to Thinkific.** Rate limits,
+  server errors, slow and malformed replies are tested by answering the page's own GraphQL calls with a
+  `page.route()` stub, so no extra or unusual traffic reaches the live service.
+- **About 15 real AI generations for the Chromium suite, and 2 more per other browser or phone size**, to keep load on Thinkific's model low. Journeys that don't need
   the model start from scratch or use the recording.
 - **CI:** GitHub Actions runs type-check, lint, the offline lane and the leak scan, and publishes the HTML report
   to GitHub Pages. Traces and video are off in CI, and the leak scan blocks any upload that contains a credential
@@ -137,8 +149,9 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
 
 ## Product issues
 
-Likely product issues found while testing were shared privately with Thinkific. Tests tagged `@known-issue`
-cover five of them as expected failures; they are left out of the public report and will turn red once fixed.
+Likely product issues found while testing were shared privately with Thinkific. Ten tests are tagged
+`@known-issue`: nine are expected failures that will turn red once the issue is fixed, and one records the
+behaviour without failing. Their titles are left out of the public report.
 
 ## AI use
 
