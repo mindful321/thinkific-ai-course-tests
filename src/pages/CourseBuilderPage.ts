@@ -87,9 +87,13 @@ export class CourseBuilderPage {
     return this.curriculum.getByText(/255 characters/).first();
   }
 
-  /** Any alert with text, in the builder frame or the page around it. */
-  get alert(): Locator {
-    return this.frame.getByRole('alert').or(this.page.getByRole('alert')).filter({ hasText: /./ }).first();
+  /**
+   * A failed save, as observed by hand: a short-lived "Failed to create lesson. Please try again." (a role=status
+   * region, gone within 10 s) and a lasting "Failed to make changes. Last saved at ..." in the header.
+   */
+  get saveFailure(): Locator {
+    const text = /Failed to (create lesson|make changes)/;
+    return this.frame.getByText(text).or(this.page.getByText(text)).first();
   }
 
   /** Opens a lesson's or chapter's rename box from its actions menu and returns the box, without saving. */

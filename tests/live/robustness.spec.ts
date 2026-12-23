@@ -110,10 +110,9 @@ test.describe('scratch-course edge cases', () => {
   });
 
   test('CUJ-19 a lesson added to a chapter another tab deleted: the user is told it failed', {
-    tag: ['@live', '@regression', '@cuj-19', '@known-issue'],
+    tag: ['@live', '@regression', '@cuj-19'],
     annotation: requirement('REQ-CONCURRENT'),
   }, async ({ page, freshPage, uniqueCourseName, cleanup }) => {
-    test.fail(true, 'Known product issue, reported privately.');
     const { courseId } = await createScratchCourse(page, uniqueCourseName('cuj19-deleted-chapter'), cleanup);
     const tabA = new CourseBuilderPage(page);
     await tabA.addChapter('Chapter to delete');
@@ -126,7 +125,7 @@ test.describe('scratch-course edge cases', () => {
     });
 
     await oracle('failure-shown', async () => {
-      await expect(tabA.alert).toBeVisible({ timeout: 10_000 });
+      await expect(tabA.saveFailure).toBeVisible({ timeout: 10_000 });
     });
     await oracle('nothing-orphaned', async () => {
       const reader = new CourseBuilderPage(await freshPage());

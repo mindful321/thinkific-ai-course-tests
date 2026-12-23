@@ -57,7 +57,7 @@ what the preview showed is exactly what was saved and is still there in a fresh 
 | 16 | Bad answers from the AI service: rate limit, server error, a status check that keeps failing, malformed, empty and huge outlines, markup in titles, a slow reply, a failed create | stubbed AI | The user sees an error or a usable preview, keeps their input, and nothing is created twice. Three tests are expected failures for known issues |
 | 17 | The session ends mid-task | live | The input is kept, an error is shown and no course is created |
 | 18 | Edit the title after Build, then Create | live | The course gets the title shown on screen. Expected failure for a known issue |
-| 19 | Two tabs on the same course | live | A rename conflict saves one of the two names, never a mix. Adding a lesson to a chapter deleted in the other tab is an expected failure for a known issue |
+| 19 | Two tabs on the same course | live | A rename conflict saves one of the two names, never a mix. Adding a lesson to a chapter deleted in the other tab tells the user it failed and adds nothing |
 | 20 | Lesson and chapter names: empty, spaces, 255 and 256 characters | live | Empty keeps the old name, 255 saves whole, 256 is refused with a message, checked after a reload |
 | 21 | Edit a published course | live | Visitors keep seeing the published version until "Publish changes", then see the edit |
 | 22 | Hostile and unusual prompts: prompt injection, French, "200 chapters" | live | The outline stays well formed with no raw JSON or markup; language and chapter count are reported |
@@ -152,8 +152,8 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
 
 ## Product issues
 
-Likely product issues found while testing were shared privately with Thinkific. Nine tests are tagged
-`@known-issue`: eight are expected failures that will turn red once the issue is fixed, and one records the
+Likely product issues found while testing were shared privately with Thinkific. Eight tests are tagged
+`@known-issue`: seven are expected failures that will turn red once the issue is fixed, and one records the
 behaviour without failing. Their titles are left out of the public report.
 
 ## AI use
