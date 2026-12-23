@@ -1,0 +1,35 @@
+{
+  "name": "thinkific-ai-course-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright + TypeScript UI tests for Thinkific's AI course creation feature",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "playwright test",
+    "test:offline": "playwright test --project=offline",
+    "test:stubbed": "playwright test --project=stubbed-ai",
+    "test:live": "playwright test --project=live",
+    "test:smoke": "playwright test --project=live --grep @smoke",
+    "kill-matrix": "tsx scripts/kill-matrix.ts",
+    "report": "playwright show-report",
+    "test:signin": "playwright test --project=live --grep @signin",
+    "janitor": "tsx scripts/janitor.ts",
+    "test:report": "playwright test --project=live --project=stubbed-ai --grep-invert @known-issue"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0",
+    "eslint-plugin-playwright": "^2.12.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.77.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

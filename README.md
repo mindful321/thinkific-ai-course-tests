@@ -1,0 +1,148 @@
+# Thinkific AI course creation: Playwright test suite
+
+A Playwright + TypeScript UI test suite for Thinkific's AI course outline builder, built with page objects,
+pure oracle functions and three lanes (offline, stubbed AI, live). It tests the journeys a course creator
+depends on: generating an outline with AI, creating the course, editing it, and getting the same result back
+after a reload. AI output can't be predicted, so the tests never check wording. They check structure, and that
+what the preview showed is exactly what was saved and is still there in a fresh browser.
+
+> **How the live tests were run.** Thinkific's Cloudflare protection blocks GitHub-hosted runners before the
+> login page loads (HTTP 403, "Just a moment..."). This was confirmed with one dedicated sign-in run, and no
+> attempt was made to get past it. The live tests were run from a cloud container instead, and the results in
+> `evidence/` are labelled that way. Thinkific's recruiting team agreed to this approach. GitHub Actions still
+> runs the type-check, lint, offline tests and leak scan, and publishes the report.
+
+## Three ways to review this
+
+1. **Read the results (2 minutes, nothing to install).** The GitHub Pages report shows the latest CI run and a
+   summary of the latest live run. That summary is in `evidence/2026-12-23/` (`summary.json`, and `RUN.md` for
+   what was run, where, and the result). The full HTML report of the live run is kept out of the public repo
+   because it shows the test school's address and admin screens.
+2. **Run the offline lane (2 minutes, no account).** Unit tests of the oracles, the network watch and the leak
+   scanner:
+   ```bash
+   npm ci
+   npx playwright install chromium
+   npm run test:offline
+   ```
+3. **Run the live lane (10 minutes, needs the test account).**
+   ```bash
+   cp .env.example .env    # fill in THINKIFIC_BASE_URL, THINKIFIC_EMAIL, THINKIFIC_PASSWORD
+   npm run test:live       # live journeys
+   npm run test:stubbed    # AI-failure journey and accessibility scans (generation comes from a recording)
+   npm run janitor         # deletes any e2e- course a crashed run left behind (add -- --dry-run to list only)
+   ```
+   globalSetup signs in once outside the test runner and saves the session to the gitignored
+   `playwright/.auth/state.json`, so the password never appears in a test, a step title or the report.
+
+## Journeys
+
+| # | Journey | Lane | How it's proven |
+|---|---|---|---|
+| 1 | Create a course with AI | live | The outline is well formed; the saved curriculum equals the preview, read in a new browser context |
+| 2 | Update an AI-generated course: rename, add and delete a lesson, rename a chapter | live | After a reload in a new context, the tree equals the original with exactly those edits applied |
+| 3 | Rebuild the outline before creating | live | The preview is replaced, and no course exists until Create |
+| 4 | Input validation | live | Empty fields are rejected without calling the AI. One test is an expected failure for a known issue |
+| 5 | AI failure | stubbed AI | An error is shown, the prompt is kept, nothing is created, and Retry works |
+| 6 | Lesson content | live | Text typed into a lesson is still there after a reload |
+| 7 | Reorder lessons with the keyboard | live | The new order persists after a reload |
+| 8 | Delete a course | live | The course is gone from the list after a reload |
+| 9 | Create a course using only the keyboard | live | Every control is reachable with Tab, and focus is visibly shown (compared pixel by pixel) |
+| 10 | Create from scratch, the non-AI control | live | A blank course with one placeholder chapter and lesson |
+| – | Course name boundaries: 255, 256, 1,000 characters, empty, spaces, accents and emoji | live | Two of these track known issues |
+| – | Description of 20,000 characters | live | Still builds a well-formed outline |
+| – | Accessibility scans of three screens | stubbed AI | Report only: axe results attached, never fails |
+| – | Sign-in smoke | live | The saved session opens the admin |
+
+**Every live test also runs two passive network checks.** It fails if the account email or password appears
+in any URL the browser requests, and it attaches any API error (HTTP errors, GraphQL errors, failed mutation
+results) to the report.
+
+**Each test cleans up.** Every course is named `e2e-<run>-<shard>-<worker>-<journey>` and deleted after the test
+in its own browser context, pass or fail.
+
+## Kill matrix
+
+Not built. The plan was to inject faults in the browser (a lost save, a silent delete) and show that the named
+oracle step catches each one. It was cut for time, in the order the build plan set. `npm run kill-matrix`
+says so rather than reporting anything.
+
+## Traceability
+
+Each test carries a requirement id as an annotation, shown in the HTML report.
+
+| Requirement | Spec |
+|---|---|
+| REQ-AUTH-1 | tests/live/sign-in |
+| REQ-CREATE-AI | tests/live/create-course-ai |
+| REQ-UPDATE-OUTLINE | tests/live/update-course |
+| REQ-REGENERATE | tests/live/regenerate-outline |
+| REQ-VALIDATION | tests/live/input-validation |
+| REQ-AI-FAILURE | tests/stubbed/ai-failure |
+| REQ-LESSON-CONTENT, REQ-REORDER, REQ-DELETE, REQ-SCRATCH | tests/live/manage-course |
+| REQ-KEYBOARD-CREATE | tests/live/keyboard-create |
+| REQ-NAME-BOUNDARY | tests/live/course-name-boundaries |
+| REQ-DESCRIPTION-BOUNDARY | tests/live/description-boundaries |
+
+## Decisions and trade-offs
+
+- **"Update a course" means editing the AI-generated outline (journey 2) plus one content edit (journey 6).**
+  The AI only creates chapter and lesson titles; lesson bodies start empty.
+- **Persistence is read back in a new browser context after a reload**, so nothing cached in the page can make
+  a lost save look saved. It's still the same UI that saved, which is a stated limit.
+- **AI output is never compared to fixed text.** Structure invariants gate; prompt relevance is reported only.
+- **Three lanes, each its own Playwright project**, so a stubbed pass is never counted as a live pass. Only the
+  generation response is stubbed, from a dated recording in `tests/fixtures/ai/`.
+- **Selectors come from observation.** Every locator traces to an entry in `docs/DISCOVERY.md`. The app's test
+  ids are on `data-qa`, so `testIdAttribute` is set to that.
+- **Retries cover infrastructure errors only** (crashes, network resets). A failed assertion is never retried.
+- **Known product issues are expected failures (`test.fail()`)** tagged `@known-issue` with an issue id, so the suite stays green while the bug
+  exists and turns red when it's fixed, prompting removal.
+- **Blank courses run one at a time** under a Playwright lock, because creating several at once on one shared account was unreliable.
+  The rest of the suite runs in parallel.
+- **About 6 real AI generations per full run**, to keep load on Thinkific's model low. Journeys that don't need
+  the model start from scratch or use the recording.
+- **CI:** GitHub Actions runs type-check, lint, the offline lane and the leak scan, and publishes the HTML report
+  to GitHub Pages. Traces and video are off in CI, and the leak scan blocks any upload that contains a credential
+  or session cookie.
+
+## Known limitations
+
+- **The live lane can't run on GitHub-hosted runners.** Thinkific's Cloudflare protection answers them with a
+  bot check (HTTP 403, "Just a moment...") before the login form loads. This was confirmed with a dedicated
+  sign-in run and not worked around. Live results in `evidence/` were run from a cloud container and are labelled
+  that way, an approach Thinkific's recruiting team agreed to.
+- One shared test account for every worker and run.
+- No API token, so setup and teardown go through the UI.
+- Chromium only for the full suite.
+- The accessibility scans are automated checks of three screens, not an audit.
+- Address fields and date pickers aren't part of the AI course flow, so they aren't tested. The nearest date
+  input is the drip schedule in course settings, outside this assignment's scope.
+
+## Product issues
+
+Likely product issues found while testing were shared privately with Thinkific. Tests tagged `@known-issue`
+cover four of them as expected failures; they are left out of the public report and will turn red once fixed.
+
+## AI use
+
+See `docs/AI_USE.md`.
+
+## Layout
+
+```
+config/          env.ts (validated, no secret defaults), network.ts (blocked analytics hosts)
+src/pages/       page objects: OutlineBuilderPage, CourseBuilderPage, CoursesListPage
+src/oracles/     pure functions: tree diff, edit application, structure invariants, relevance
+src/fixtures/    oracle() steps, freshPage, cleanup, network watch, AI stub, axe helper
+scripts/         global-setup-auth, janitor, leak-scan, build-pages-bundle, kill-matrix (placeholder)
+tests/offline/   unit tests and self-tests
+tests/stubbed/   stubbed-AI lane
+tests/live/      live lane
+docs/            DISCOVERY, RISKS, AI_USE
+evidence/        frozen results from named runs
+```
+
+## Time spent
+
+_To be filled in by the author._

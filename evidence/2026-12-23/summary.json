@@ -1,0 +1,139 @@
+{
+  "startTime": 1797984512680,
+  "tests": [
+    {
+      "title": "accessibility scan: outline screen, outline preview, course builder",
+      "lane": "stubbed-ai",
+      "outcome": "passed",
+      "durationMs": 19046,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-5 AI failure: error shown, prompt kept, nothing created, retry works",
+      "lane": "stubbed-ai",
+      "outcome": "passed",
+      "durationMs": 5677,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "course name boundaries: limits that are handled well",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 61825,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-1 create a course with AI: the saved curriculum equals the preview",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 47015,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "a 20,000-character description still builds a well-formed outline",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 22394,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-4 input validation › empty title and description are rejected without calling the AI",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 2324,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-4 input validation › a title without a description is rejected",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 2147,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-9 create a course with AI using only the keyboard",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 30595,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-10 create from scratch: a blank course with no AI chapters",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 26671,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-7 reorder lessons by keyboard: the new order persists",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 27567,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-8 delete a course: it is gone after reload",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 20544,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-6 lesson content: text added to a lesson is still there after reload",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 29453,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-3 rebuild before creating: the preview is replaced and no course exists yet",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 41285,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "saved session opens the admin courses page",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 3155,
+      "retries": 0,
+      "knownIssue": false
+    },
+    {
+      "title": "CUJ-2 update an AI-generated course: edits persist exactly",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 38382,
+      "retries": 0,
+      "knownIssue": false
+    }
+  ],
+  "a11y": [
+    {
+      "state": "outline-empty",
+      "rules": 1
+    },
+    {
+      "state": "outline-preview",
+      "rules": 1
+    },
+    {
+      "state": "course-builder",
+      "rules": 0
+    }
+  ]
+}

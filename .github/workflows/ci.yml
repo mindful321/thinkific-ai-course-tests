@@ -1,0 +1,275 @@
+# CI: typecheck and lint, offline lane, live / stubbed-AI lanes across 2 shards,
+# one merged report, leak scan before every upload.
+#
+# Which lanes run:
+#   pull_request      offline
+#   push to main      offline
+#   workflow_dispatch offline by default; the account lanes can be chosen with "lane"
+#
+# Thinkific's Cloudflare check blocks GitHub-hosted runners before the sign-in page loads
+# (confirmed by one "signin" run). So push and pull_request run only what needs no sign-in, and the
+# live and stubbed-AI lanes are run outside GitHub; their results are published from evidence/.
+#
+# Action majors: upload-pages-artifact v5 checked 2026-12-22; recheck the others on build day.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: Lanes to run (offline always runs; account lanes are blocked on GitHub-hosted runners)
+        type: choice
+        # signin: one live sign-in check on 1 shard, to see whether a GitHub runner gets past reCAPTCHA
+        options: [default, offline, stubbed-ai, live, all, signin]
+        default: default
+      grep:
+        description: Optional --grep filter, e.g. @smoke or @cuj-2
+        type: string
+        default: ""
+      browser:
+        description: Extra browsers for @smoke on the live lane
+        type: choice
+        options: [chromium, firefox, webkit, all]
+        default: chromium
+
+permissions:
+  contents: read
+
+# One shared Thinkific account: runs that log in queue instead of overlapping.
+# Set at workflow level, not per job: a job-level group on the 2-shard matrix would
+# serialise the shards against each other. queue: max keeps every queued run
+# (without it a newer queued run replaces the older one).
+concurrency:
+  group: thinkific-live
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  plan:
+    name: Pick lanes
+    runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.pick.outputs.projects }}
+      browsers: ${{ steps.pick.outputs.browsers }}
+      shards: ${{ steps.pick.outputs.shards }}
+      grep: ${{ steps.pick.outputs.grep }}
+    steps:
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          LANE: ${{ inputs.lane || 'default' }}
+          BROWSER: ${{ inputs.browser || 'chromium' }}
+          GREP: ${{ inputs.grep }}
+        run: |
+          case "$EVENT:$LANE" in
+            pull_request:*|push:*) projects="" ;;
+            *:default|*:offline)   projects="" ;;
+            *:live)                projects="live" ;;
+            *:stubbed-ai)          projects="stubbed-ai" ;;
+            *:all)                 projects="stubbed-ai live" ;;
+            *:signin)              projects="live" ;;
+          esac
+          browsers="chromium"
+          if [ -n "$projects" ] && [ "$EVENT" = "workflow_dispatch" ]; then
+            case "$BROWSER" in
+              firefox) projects="$projects live-firefox"; browsers="chromium firefox" ;;
+              webkit)  projects="$projects live-webkit";  browsers="chromium webkit" ;;
+              all)     projects="$projects live-firefox live-webkit"; browsers="chromium firefox webkit" ;;
+            esac
+          fi
+          shards="[1,2]"
+          if [ "$LANE" = "signin" ]; then shards="[1]"; GREP="@signin"; fi
+          echo "projects=$projects" >> "$GITHUB_OUTPUT"
+          echo "shards=$shards" >> "$GITHUB_OUTPUT"
+          {
+            echo "grep<<GREP_EOF"
+            echo "$GREP"
+            echo "GREP_EOF"
+          } >> "$GITHUB_OUTPUT"
+          echo "browsers=$browsers" >> "$GITHUB_OUTPUT"
+          echo "Lanes: offline ${projects:-(no account lanes)}" >> "$GITHUB_STEP_SUMMARY"
+
+  static:
+    name: Typecheck and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+
+  offline:
+    name: Offline lane
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: "true"
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: report-offline.zip
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Includes the leak scanner's self-test, so the scanner is proven before any live job runs.
+      - name: Run offline tests
+        run: npx playwright test --project=offline
+      - name: Leak scan
+        id: scan
+        if: ${{ !cancelled() }}
+        run: npx tsx scripts/leak-scan.ts blob-report
+      - name: Upload blob report
+        if: ${{ !cancelled() && steps.scan.outcome == 'success' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: blob-offline
+          path: blob-report
+          retention-days: 3
+
+  e2e:
+    name: Account lanes (shard ${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: [plan, static, offline]
+    if: ${{ needs.plan.outputs.projects != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Secrets live on this environment, not at repository level.
+    environment: thinkific-live
+    strategy:
+      fail-fast: false
+      matrix:
+        # 2 shards = 2 logins per run (discovery: a second login does not end the first).
+        # The signin lane uses 1 shard.
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      CI: "true"
+      THINKIFIC_BASE_URL: ${{ secrets.THINKIFIC_BASE_URL }}
+      THINKIFIC_EMAIL: ${{ secrets.THINKIFIC_EMAIL }}
+      THINKIFIC_PASSWORD: ${{ secrets.THINKIFIC_PASSWORD }}
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: report-e2e-${{ matrix.shard }}.zip
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Install browsers
+        run: npx playwright install --with-deps ${{ needs.plan.outputs.browsers }}
+      - name: Check secrets
+        run: |
+          for v in THINKIFIC_BASE_URL THINKIFIC_EMAIL THINKIFIC_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::$v is not set on the thinkific-live environment"; exit 1; fi
+          done
+      - name: Run tests
+        id: tests
+        env:
+          PROJECTS: ${{ needs.plan.outputs.projects }}
+          GREP: ${{ needs.plan.outputs.grep }}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: |
+          args=()
+          for p in $PROJECTS; do args+=("--project=$p"); done
+          if [ -n "$GREP" ]; then args+=("--grep" "$GREP"); fi
+          set -o pipefail
+          npx playwright test "${args[@]}" --shard="$SHARD" 2>&1 | tee run.log
+      # globalSetup fails with "blocked: ..." when sign-in is rejected (e.g. reCAPTCHA).
+      # Surface that line on the run page so nobody has to dig through logs.
+      - name: Report sign-in result
+        if: ${{ !cancelled() }}
+        env:
+          TESTS_OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          if grep -m1 -o 'blocked: .*' run.log > blocked.txt; then
+            { echo "### Sign-in blocked"; echo; cat blocked.txt; } >> "$GITHUB_STEP_SUMMARY"
+            # Also an annotation, so the result is readable from the checks API without logs.
+            echo "::warning title=Sign-in blocked::$(head -c 300 blocked.txt)"
+          elif [ "$TESTS_OUTCOME" = "success" ]; then
+            echo "Sign-in: OK (tests passed, no 'blocked:' message)." >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=Sign-in OK::Tests passed with no 'blocked:' message."
+          elif [ -f run.log ]; then
+            # A failure without a blocked: line (e.g. a timeout) proves nothing either way.
+            echo "Sign-in: not confirmed. The run failed without a 'blocked:' message; see the log." >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Sign-in not confirmed::Run failed without a 'blocked:' message."
+          fi
+      # Runs with the secrets and playwright/.auth/state.json present, so cookie values are checked here.
+      - name: Leak scan
+        id: scan
+        if: ${{ !cancelled() }}
+        run: npx tsx scripts/leak-scan.ts blob-report
+      - name: Upload blob report
+        if: ${{ !cancelled() && steps.scan.outcome == 'success' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: blob-e2e-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 3
+
+  report:
+    name: Merge report
+    needs: [plan, offline, e2e]
+    if: ${{ !cancelled() && needs.offline.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: thinkific-live
+    env:
+      THINKIFIC_BASE_URL: ${{ secrets.THINKIFIC_BASE_URL }}
+      THINKIFIC_EMAIL: ${{ secrets.THINKIFIC_EMAIL }}
+      THINKIFIC_PASSWORD: ${{ secrets.THINKIFIC_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Download blob reports
+        uses: actions/download-artifact@v5
+        with:
+          path: all-blob-reports
+          pattern: blob-*
+          merge-multiple: true
+      - name: Merge into HTML and JSON
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: report-data/results.json
+        run: npx playwright merge-reports --reporter html,json ./all-blob-reports
+      - name: Record run details for the Pages banner
+        env:
+          EVENT: ${{ github.event_name }}
+          PROJECTS: ${{ needs.plan.outputs.projects }}
+          GREP: ${{ needs.plan.outputs.grep }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            fs.writeFileSync("report-data/run.json", JSON.stringify({
+              event: process.env.EVENT,
+              lanes: ["offline", ...process.env.PROJECTS.split(" ").filter(Boolean)],
+              grep: process.env.GREP || null,
+              sha: process.env.GITHUB_SHA,
+              runUrl: process.env.RUN_URL,
+              finishedAt: new Date().toISOString(),
+            }, null, 2));
+          '
+      # No state.json on this runner: cookie values were checked per shard above;
+      # this pass re-checks the merged output for the account and header patterns.
+      - name: Leak scan
+        run: npx tsx scripts/leak-scan.ts playwright-report report-data
+      - name: Upload sanitised report
+        uses: actions/upload-artifact@v5
+        with:
+          name: report
+          path: |
+            playwright-report
+            report-data
+          retention-days: 7

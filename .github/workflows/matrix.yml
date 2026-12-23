@@ -1,0 +1,61 @@
+# Fault-injection kill matrix. Manual dispatch only.
+# Runs against the live app only with the account owner's go-ahead.
+# scripts/kill-matrix.ts runs the baseline twice, then each mutant serially
+# (retries 0, workers 1), and writes kill-matrix.json. Publish with a manual Pages run.
+name: Kill matrix
+
+on:
+  workflow_dispatch:
+    inputs:
+      mutants:
+        description: Comma-separated mutant ids from src/mutation/catalogue.ts
+        type: string
+        default: B1,B3,S1,S2,C1,C2,C3
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thinkific-live
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  matrix:
+    name: Baseline and mutants
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    environment: thinkific-live
+    env:
+      CI: "true"
+      THINKIFIC_BASE_URL: ${{ secrets.THINKIFIC_BASE_URL }}
+      THINKIFIC_EMAIL: ${{ secrets.THINKIFIC_EMAIL }}
+      THINKIFIC_PASSWORD: ${{ secrets.THINKIFIC_PASSWORD }}
+      MUTANTS: ${{ inputs.mutants }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run kill matrix
+        run: npm run kill-matrix
+      - name: Collect output
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p matrix-out
+          if [ -f kill-matrix.json ]; then cp kill-matrix.json matrix-out/; fi
+          if [ -d playwright-report ]; then cp -r playwright-report matrix-out/report; fi
+      - name: Leak scan
+        id: scan
+        if: ${{ !cancelled() }}
+        run: npx tsx scripts/leak-scan.ts matrix-out blob-report
+      - name: Upload kill matrix
+        if: ${{ !cancelled() && steps.scan.outcome == 'success' && hashFiles('matrix-out/kill-matrix.json') != '' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: kill-matrix
+          path: matrix-out
+          retention-days: 14

@@ -1,0 +1,95 @@
+# Publishes the report bundle to GitHub Pages after a successful CI run on main.
+# Adds a summary of the live runs made outside GitHub (evidence/), and the newest kill-matrix
+# output if matrix.yml has produced one.
+# Manual dispatch rebuilds from the latest successful CI run on main
+# (use it after a matrix run to publish its results without a new CI run).
+name: Pages
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build bundle
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    # For the leak scan only. This job does not log in.
+    environment: thinkific-live
+    env:
+      GH_TOKEN: ${{ github.token }}
+      THINKIFIC_EMAIL: ${{ secrets.THINKIFIC_EMAIL }}
+      THINKIFIC_PASSWORD: ${{ secrets.THINKIFIC_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+
+      - name: Download CI report
+        env:
+          TRIGGER_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          run_id="$TRIGGER_RUN_ID"
+          if [ -z "$run_id" ]; then
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main \
+              --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          if [ -z "$run_id" ]; then echo "::error::No successful CI run on main yet"; exit 1; fi
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name report --dir bundle-src/ci
+
+      - name: Download latest kill matrix (optional)
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow matrix.yml --branch main \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name kill-matrix --dir bundle-src/matrix \
+              || echo "Kill-matrix artifact missing or expired; the bundle will say not run."
+          else
+            echo "No kill-matrix run yet; the bundle will say not run."
+          fi
+
+      - name: Build bundle
+        run: npx tsx scripts/build-pages-bundle.ts --ci bundle-src/ci --evidence evidence --matrix bundle-src/matrix --out site
+
+      - name: Leak scan
+        env:
+          THINKIFIC_BASE_URL: ${{ secrets.THINKIFIC_BASE_URL }}
+        run: npx tsx scripts/leak-scan.ts site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

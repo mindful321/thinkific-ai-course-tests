@@ -1,0 +1,58 @@
+{
+  "recordedAt": "2026-12-22",
+  "source": "Passive capture during live discovery (docs/DISCOVERY.md). Execution id replaced; no account data.",
+  "prompt": {
+    "course_name": "e2e-<run>",
+    "course_description": "A beginner course on baking sourdough bread at home, from making a starter to baking the first loaf."
+  },
+  "createPromptExecution": {
+    "request": {
+      "operationName": "CreatePromptExecution",
+      "variables": {
+        "input": {
+          "promptName": "GenerateCourseOutline"
+        }
+      }
+    },
+    "response": {
+      "data": {
+        "createPromptExecution": {
+          "promptExecution": {
+            "id": "FIXTURE_EXECUTION_ID",
+            "status": "IN_PROGRESS",
+            "__typename": "PromptExecution"
+          },
+          "userErrors": null,
+          "__typename": "CreatePromptExecutionResult"
+        }
+      }
+    }
+  },
+  "promptExecutionInProgress": {
+    "data": {
+      "promptExecution": {
+        "id": "FIXTURE_EXECUTION_ID",
+        "status": "IN_PROGRESS",
+        "errorCode": null,
+        "response": null,
+        "__typename": "PromptExecution"
+      }
+    }
+  },
+  "promptExecutionCompleted": {
+    "data": {
+      "promptExecution": {
+        "id": "FIXTURE_EXECUTION_ID",
+        "status": "COMPLETED",
+        "errorCode": null,
+        "response": {
+          "text": "{\"chapters\":[{\"title\":\"Understanding Sourdough\",\"lessons\":[\"What is Sourdough Bread?\",\"History of Sourdough Baking\",\"Benefits of Baking with Sourdough\"]},{\"title\":\"Getting Started with Sourdough Starter\",\"lessons\":[\"What is a Sourdough Starter?\",\"Ingredients for Your Starter\",\"Equipment Needed for Sourdough Baking\"]},{\"title\":\"Making Your Sourdough Starter\",\"lessons\":[\"Step-by-Step Guide to Creating a Starter\",\"Feeding Your Starter\",\"Signs of a Healthy Starter\"]},{\"title\":\"Maintaining Your Sourdough Starter\",\"lessons\":[\"Daily Care for Your Starter\",\"Storing Your Starter\",\"Reviving a Neglected Starter\"]},{\"title\":\"Understanding the Bread-Making Process\",\"lessons\":[\"The Science of Bread Making\",\"Key Ingredients in Sourdough Bread\",\"The Role of Fermentation\"]},{\"title\":\"Preparing to Bake Your First Loaf\",\"lessons\":[\"Choosing the Right Flour\",\"Measuring Ingredients Accurately\",\"Understanding Hydration Levels\"]},{\"title\":\"Mixing and Kneading Dough\",\"lessons\":[\"Autolyse: What It Is and Why It Matters\",\"Mixing the Dough\",\"Kneading Techniques for Sourdough\"]},{\"title\":\"Bulk Fermentation\",\"lessons\":[\"What is Bulk Fermentation?\",\"How to Recognize When Bulk Fermentation is Complete\",\"Folding Techniques During Bulk Fermentation\"]},{\"title\":\"Shaping Your Dough\",\"lessons\":[\"Techniques for Shaping Sourdough\",\"Preparing the Banneton\",\"Final Shaping Tips\"]},{\"title\":\"Proofing Your Dough\",\"lessons\":[\"What is Proofing?\",\"How Long Should You Proof?\",\"Signs Your Dough is Ready to Bake\"]},{\"title\":\"Preparing to Bake\",\"lessons\":[\"Preheating Your Oven\",\"Using a Dutch Oven\",\"Scoring Techniques for Sourdough\"]},{\"title\":\"Baking Your Sourdough Bread\",\"lessons\":[\"Baking Temperature and Time\",\"How to Steam Your Oven\",\"Cooling Your Bread After Baking\"]},{\"title\":\"Troubleshooting Common Issues\",\"lessons\":[\"Overproofed Dough\",\"Underproofed Dough\",\"Dense Bread and Other Problems\"]},{\"title\":\"Storing Your Sourdough Bread\",\"lessons\":[\"Best Practices for Storing Sourdough\",\"Freezing Sourdough Bread\",\"Reheating Sourdough Bread\"]},{\"title\":\"Exploring Variations of Sourdough\",\"lessons\":[\"Adding Seeds and Grains\",\"Flavored Sourdough Breads\",\"Sourdough Pizza and Other Recipes\"]},{\"title\":\"Baking Sourdough with Confidence\",\"lessons\":[\"Building Your Sourdough Routine\",\"Experimenting with Techniques\",\"Joining the Sourdough Community\"]}]}",
+          "toolCalls": null,
+          "__typename": "PromptExecutionResponse"
+        },
+        "__typename": "PromptExecution"
+      }
+    }
+  },
+  "pollsObserved": 10
+}
