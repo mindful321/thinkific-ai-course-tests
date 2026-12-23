@@ -15,14 +15,7 @@ import { deleteCourseLater } from '../../src/fixtures/journeys';
 async function courseIdsNamed(page: Page, name: string): Promise<string[]> {
   const list = new CoursesListPage(page);
   await list.open();
-  if (!(await list.grid.isVisible())) return [];
-  const cards = await list.grid.locator('[data-qa^="courses-card-grid-card-"]').evaluateAll((els) =>
-    els.map((e) => ({
-      id: atob(e.getAttribute('data-qa')!.replace('courses-card-grid-card-', '')).replace('Course-', ''),
-      name: (e.querySelector('h2')?.textContent ?? '').trim(),
-    })),
-  );
-  return cards.filter((c) => c.name === name).map((c) => c.id);
+  return (await list.cards()).filter((c) => c.name === name).map((c) => c.id);
 }
 
 /**

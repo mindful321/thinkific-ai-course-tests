@@ -72,6 +72,34 @@ export class CourseBuilderPage {
     await saved;
   }
 
+  /** A lesson's link in the curriculum tree. */
+  lessonLink(title: string): Locator {
+    return this.curriculum.getByRole('link', { name: title, exact: true });
+  }
+
+  /** The lesson editor's title button, shown while that lesson is open. */
+  lessonEditor(title: string): Locator {
+    return this.frame.getByRole('button', { name: `Edit lesson title: ${title}`, exact: true });
+  }
+
+  /** Inline message for a lesson or chapter name over 255 characters (wording differs between the two). */
+  get nameLimitMessage(): Locator {
+    return this.curriculum.getByText(/255 characters/).first();
+  }
+
+  /** Any alert with text, in the builder frame or the page around it. */
+  get alert(): Locator {
+    return this.frame.getByRole('alert').or(this.page.getByRole('alert')).filter({ hasText: /./ }).first();
+  }
+
+  /** Opens a lesson's or chapter's rename box from its actions menu and returns the box, without saving. */
+  async openRenameBox(kind: 'lesson' | 'chapter', current: string): Promise<Locator> {
+    const label = kind === 'lesson' ? 'Lesson' : 'Chapter';
+    await this.curriculum.getByRole('button', { name: `${label} actions for ${current}`, exact: true }).click();
+    await this.frame.getByRole('menuitem', { name: `Rename ${kind}` }).click();
+    return this.curriculum.getByRole('textbox', { name: `New ${kind} name` });
+  }
+
   async renameLesson(current: string, newName: string): Promise<void> {
     const menu = this.curriculum.getByRole('button', { name: `Lesson actions for ${current}`, exact: true });
     await this.rename(menu, 'Rename lesson', 'New lesson name', newName, 'UpdateCanvasLesson');
@@ -84,16 +112,21 @@ export class CourseBuilderPage {
 
   /** Adds a lesson at the end of the chapter at `chapterIndex` (one "Add lesson" button per chapter). */
   async addLesson(chapterIndex: number, name: string): Promise<void> {
-    await this.curriculum.getByRole('button', { name: 'Add lesson' }).nth(chapterIndex).click();
-    await this.curriculum.getByRole('textbox', { name: 'New lesson name' }).fill(name);
     const saved = this.saved('CreateCanvasLesson');
-    await this.curriculum.getByRole('button', { name: 'Save' }).click();
+    await this.submitNewLesson(chapterIndex, name);
     await saved;
     // Observed: after saving, the builder opens the new lesson. A click on "Add lesson" during that
     // transition was lost, so wait until the lesson's page and its link in the tree have both rendered.
-    await expect(this.frame.getByRole('button', { name: `Edit lesson title: ${name}`, exact: true })).toBeVisible();
-    await expect(this.curriculum.getByRole('link', { name, exact: true })).toBeVisible();
+    await expect(this.lessonEditor(name)).toBeVisible();
+    await expect(this.lessonLink(name)).toBeVisible();
     await expect(this.curriculum.getByRole('textbox', { name: 'New lesson name' })).toBeHidden();
+  }
+
+  /** Types a new lesson's name under the chapter at `chapterIndex` and clicks Save, without waiting for the result. */
+  async submitNewLesson(chapterIndex: number, name: string): Promise<void> {
+    await this.curriculum.getByRole('button', { name: 'Add lesson' }).nth(chapterIndex).click();
+    await this.curriculum.getByRole('textbox', { name: 'New lesson name' }).fill(name);
+    await this.curriculum.getByRole('button', { name: 'Save' }).click();
   }
 
   async deleteLesson(title: string): Promise<void> {
@@ -184,6 +217,11 @@ export class CourseBuilderPage {
     return dialog;
   }
 
+  /** The publish dialog's notice about empty lessons, and its "Review" link. */
+  publishDialogEmptyContent(dialog: Locator): { notice: Locator; reviewLink: Locator } {
+    return { notice: dialog.getByText(/Review empty content/i), reviewLink: dialog.getByRole('link', { name: 'Review' }) };
+  }
+
   /** Publishes the course and returns the landing page path from the "Your course is published" dialog. */
   async publishNow(): Promise<string> {
     const dialog = await this.openPublishDialog();
@@ -220,9 +258,9 @@ export class CourseBuilderPage {
 
   /** Opens a lesson's editor from the curriculum tree (link named after the lesson). */
   async openLesson(title: string): Promise<void> {
-    await this.curriculum.getByRole('link', { name: title, exact: true }).click();
+    await this.lessonLink(title).click();
     await this.page.waitForURL(/\/contents\/\d+/);
-    await expect(this.frame.getByRole('button', { name: `Edit lesson title: ${title}` })).toBeVisible();
+    await expect(this.lessonEditor(title)).toBeVisible();
   }
 
   /**

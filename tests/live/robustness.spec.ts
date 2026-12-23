@@ -20,12 +20,6 @@ async function ownSession(page: Page, browser: Browser): Promise<Page> {
   return context.newPage();
 }
 
-/** A logged-out visitor. */
-async function visitorPage(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({ baseURL: env.baseUrl, storageState: { cookies: [], origins: [] } });
-  return context.newPage();
-}
-
 test('CUJ-17 the session ends mid-task: the user keeps their input, nothing is created, and an error is shown', {
   tag: ['@live', '@regression', '@cuj-17'],
   annotation: requirement('REQ-SESSION'),
@@ -38,6 +32,7 @@ test('CUJ-17 the session ends mid-task: the user keeps their input, nothing is c
   await outline.fill(name, GOLDEN_PROMPTS.sourdough.description);
 
   await test.step('the session ends (cookies cleared in this context only)', () => own.context().clearCookies());
+
   await outline.buildButton.click();
 
   await oracle('input-kept-and-error-shown', async () => {
@@ -74,6 +69,7 @@ test('CUJ-18 editing the title after Build: the course is created with the title
     await outline.nameInput.pressSequentially(second);
     await expect(outline.nameInput).toHaveValue(second);
   });
+
   const courseId = await outline.create();
   deleteCourseLater(cleanup, courseId);
 
@@ -126,18 +122,16 @@ test.describe('scratch-course edge cases', () => {
     await tabB.deleteChapter('Chapter to delete');
 
     await test.step('tab A, not yet refreshed, adds a lesson to the deleted chapter', async () => {
-      await tabA.curriculum.getByRole('button', { name: 'Add lesson' }).nth(1).click();
-      await tabA.curriculum.getByRole('textbox', { name: 'New lesson name' }).fill('Orphan lesson');
-      await tabA.curriculum.getByRole('button', { name: 'Save' }).click();
+      await tabA.submitNewLesson(1, 'Orphan lesson');
     });
 
     await oracle('failure-shown', async () => {
-      await expect(tabA.frame.getByRole('alert').or(page.getByRole('alert')).filter({ hasText: /./ }).first()).toBeVisible({ timeout: 10_000 });
+      await expect(tabA.alert).toBeVisible({ timeout: 10_000 });
     });
     await oracle('nothing-orphaned', async () => {
       const reader = new CourseBuilderPage(await freshPage());
       await reader.open(courseId);
-      await expect(reader.curriculum.getByRole('link', { name: 'Orphan lesson' })).toHaveCount(0);
+      await expect(reader.lessonLink('Orphan lesson')).toHaveCount(0);
     });
   });
 
@@ -152,11 +146,11 @@ test.describe('scratch-course edge cases', () => {
 
     await oracle('empty-and-spaces-keep-the-old-name', async () => {
       for (const value of ['', '   ']) {
-        const box = await openRename(builder, 'Lesson actions for Untitled lessons', 'Rename lesson', 'New lesson name');
+        const box = await builder.openRenameBox('lesson', 'Untitled lessons');
         await box.fill(value);
         await box.press('Enter');
         await expect(box).toBeHidden();
-        await expect(builder.curriculum.getByRole('link', { name: 'Untitled lessons', exact: true })).toBeVisible();
+        await expect(builder.lessonLink('Untitled lessons')).toBeVisible();
       }
     });
     await oracle('255-characters-saved-whole', async () => {
@@ -166,23 +160,20 @@ test.describe('scratch-course edge cases', () => {
     await oracle('a-256th-character-is-refused', async () => {
       // The 256th character is typed as a key press, so a maxlength on the box applies as it would for a
       // person. Either the box doesn't take it, or Save is refused with a message naming the 255 limit.
-      for (const [menu, item, boxName] of [
-        [`Lesson actions for ${max}`, 'Rename lesson', 'New lesson name'],
-        [`Chapter actions for ${chapterMax}`, 'Rename chapter', 'New chapter name'],
-      ] as const) {
-        const box = await openRename(builder, menu, item, boxName);
-        await box.fill(boxName === 'New lesson name' ? max : chapterMax);
+      for (const [kind, current] of [['lesson', max], ['chapter', chapterMax]] as const) {
+        const box = await builder.openRenameBox(kind, current);
+        await box.fill(current);
         await box.press('End');
         await box.press('X');
         const typed = await box.inputValue();
         if (typed.length === 256) {
           await box.press('Enter');
           // Observed wording differs: lessons say "...must be 255 characters or less", chapters "255 characters max".
-          await expect(builder.curriculum.getByText(/255 characters/).first()).toBeVisible();
+          await expect(builder.nameLimitMessage).toBeVisible();
         }
         test.info().annotations.push({
           type: 'observation',
-          description: `${boxName}: ${typed.length === 256 ? 'took the key, refused on save' : 'box stopped at 255'}`,
+          description: `${kind} name: ${typed.length === 256 ? 'took the key, refused on save' : 'box stopped at 255'}`,
         });
         await box.press('Escape');
       }
@@ -197,13 +188,13 @@ test.describe('scratch-course edge cases', () => {
   test('CUJ-21 edits to a published course reach visitors only after "Publish changes"', {
     tag: ['@live', '@regression', '@cuj-21'],
     annotation: requirement('REQ-PUBLISH'),
-  }, async ({ page, browser, uniqueCourseName, cleanup }) => {
+  }, async ({ page, visitorPage, uniqueCourseName, cleanup }) => {
     await createScratchCourse(page, uniqueCourseName('cuj21-publish-edits'), cleanup);
     const builder = new CourseBuilderPage(page);
     // No unpublish in cleanup: observed, deleting a published course with no enrolments works.
     const landingPath = await builder.publishNow();
     await builder.renameLesson('Untitled lessons', 'Edited after publishing');
-    const visitor = new CourseLandingPage(await visitorPage(browser));
+    const visitor = new CourseLandingPage(await visitorPage());
 
     await oracle('visitor-still-sees-published-version', async () => {
       await expect(builder.publishChangesButton).toBeVisible();
@@ -219,9 +210,3 @@ test.describe('scratch-course edge cases', () => {
     });
   });
 });
-
-async function openRename(builder: CourseBuilderPage, menuName: string, item: string, box: string) {
-  await builder.curriculum.getByRole('button', { name: menuName, exact: true }).click();
-  await builder.frame.getByRole('menuitem', { name: item }).click();
-  return builder.curriculum.getByRole('textbox', { name: box });
-}

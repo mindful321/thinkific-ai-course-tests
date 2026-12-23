@@ -1,5 +1,6 @@
 import { test, expect, requirement } from '../../src/fixtures';
 import { isBlockedHost } from '../../config/network';
+import { CoursesListPage } from '../../src/pages/CoursesListPage';
 
 /**
  * The cheapest possible live check: does the session globalSetup saved actually open the admin?
@@ -16,7 +17,8 @@ test('saved session opens the admin courses page', {
   // Observed in discovery: an expired or missing session redirects to /users/sign_in.
   await expect(page).not.toHaveURL(/\/users\/sign_in/);
   await expect(page).toHaveURL(/\/manage\/courses/);
-  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+  const list = new CoursesListPage(page);
+  await expect(list.mainNavigation).toBeVisible();
   // Empty school shows "Create a course"; with courses it shows "New course".
-  await expect(page.getByRole('button', { name: /^(Create a course|New course)$/ })).toBeVisible();
+  await expect(list.newCourseButton.or(list.emptyStateCreate).first()).toBeVisible();
 });

@@ -28,12 +28,7 @@ async function main(): Promise<void> {
     page.context().setDefaultTimeout(30_000);
     const list = new CoursesListPage(page);
     await list.open();
-    const cards = await list.grid.locator('[data-qa^="courses-card-grid-card-"]').evaluateAll((els) =>
-      els.map((e) => ({
-        id: atob(e.getAttribute('data-qa')!.replace('courses-card-grid-card-', '')).replace('Course-', ''),
-        name: (e.querySelector('h2')?.textContent ?? '').trim(),
-      })),
-    );
+    const cards = await list.cards();
     const leftovers = cards.filter((c) => c.name.startsWith(COURSE_PREFIX));
     console.log(`[janitor] ${leftovers.length} leftover test course(s) of ${cards.length}.`);
     for (const course of leftovers) {

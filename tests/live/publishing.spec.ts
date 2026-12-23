@@ -1,22 +1,14 @@
-import { Browser, Page } from '@playwright/test';
 import { test, expect, oracle, requirement } from '../../src/fixtures';
-import { env } from '../../config/env';
 import { createAiCourse, createScratchCourse } from '../../src/fixtures/journeys';
 import { CourseBuilderPage } from '../../src/pages/CourseBuilderPage';
 import { CourseLandingPage } from '../../src/pages/CourseLandingPage';
 import { diffTrees, formatDifferences } from '../../src/oracles/curriculum';
 import { GOLDEN_PROMPTS } from '../../src/data/prompts';
 
-/** A logged-out visitor: no saved session, so this is what a prospective learner sees. */
-async function visitorPage(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({ baseURL: env.baseUrl, storageState: { cookies: [], origins: [] } });
-  return context.newPage();
-}
-
 test('CUJ-13 publish an AI course: visitors see exactly what the instructor built, and unpublishing hides it', {
   tag: ['@live', '@regression', '@cuj-13'],
   annotation: requirement('REQ-PUBLISH'),
-}, async ({ page, browser, uniqueCourseName, cleanup }) => {
+}, async ({ page, visitorPage, uniqueCourseName, cleanup }) => {
   // One generation, publish, a full read of the public page and unpublish.
   test.setTimeout(240_000);
   const name = uniqueCourseName('cuj13-publish');
@@ -39,8 +31,8 @@ test('CUJ-13 publish an AI course: visitors see exactly what the instructor buil
     return path;
   });
 
-  const visitor = await visitorPage(browser);
-  const landing = new CourseLandingPage(visitor);
+  // A logged-out visitor: no saved session, so this is what a prospective learner sees.
+  const landing = new CourseLandingPage(await visitorPage());
 
   await oracle('visitor-sees-built-curriculum', async () => {
     await landing.open(landingPath);
@@ -62,10 +54,9 @@ test('CUJ-13 publish an AI course: visitors see exactly what the instructor buil
     await landing.open(landingPath);
     expect(await landing.lessonCount()).toBe(0);
     for (const chapter of built.chapters.slice(0, 3)) {
-      await expect(landing.curriculum.getByRole('heading', { name: chapter.title, exact: true })).toBeHidden();
+      await expect(landing.chapterHeading(chapter.title)).toBeHidden();
     }
   });
-  await visitor.context().close();
 });
 
 test.describe('publishing checks on a blank course', () => {
@@ -89,13 +80,14 @@ test.describe('publishing checks on a blank course', () => {
     });
 
     const dialog = await builder.openPublishDialog();
-    await expect(dialog.getByText(/Review empty content/i)).toBeVisible();
+    const emptyContent = builder.publishDialogEmptyContent(dialog);
+    await expect(emptyContent.notice).toBeVisible();
 
-    await test.step('click "Review", as a person would', () => dialog.getByRole('link', { name: 'Review' }).click());
+    await test.step('click "Review", as a person would', () => emptyContent.reviewLink.click());
 
     await oracle('empty-lesson-opened', async () => {
       await expect(dialog).toBeHidden();
-      await expect(builder.frame.getByRole('button', { name: 'Edit lesson title: Empty lesson', exact: true })).toBeVisible({ timeout: 10_000 });
+      await expect(builder.lessonEditor('Empty lesson')).toBeVisible({ timeout: 10_000 });
     });
   });
 });

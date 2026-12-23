@@ -14,6 +14,11 @@ export class CourseLandingPage {
     this.curriculum = page.getByRole('region', { name: 'Course curriculum' });
   }
 
+  /** A chapter's heading in the public curriculum. */
+  chapterHeading(title: string): Locator {
+    return this.curriculum.getByRole('heading', { name: title, exact: true });
+  }
+
   async open(path: string): Promise<void> {
     const response = await this.page.goto(path);
     expect(response?.status(), `status of ${path}`).toBeLessThan(400);

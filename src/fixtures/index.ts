@@ -24,6 +24,8 @@ type Fixtures = {
    * so whatever it reads came from the server. Used for every persistence oracle.
    */
   freshPage: () => Promise<Page>;
+  /** A page in a new browser context with no session: a logged-out visitor. Closed after the test. */
+  visitorPage: () => Promise<Page>;
   /** Unique, prefixed name for a course this test creates. */
   uniqueCourseName: (slug: string) => string;
   /**
@@ -61,6 +63,18 @@ export const test = base.extend<Fixtures>({
         storageState: AUTH_STATE,
         serviceWorkers: 'block',
       });
+      await context.route(isBlockedHost, (route) => route.abort());
+      networkWatch.attach(context);
+      contexts.push(context);
+      return context.newPage();
+    });
+    await Promise.all(contexts.map((c) => c.close()));
+  },
+
+  visitorPage: async ({ browser, networkWatch }, use, testInfo) => {
+    const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
+    await use(async () => {
+      const context = await browser.newContext({ ...testInfo.project.use, storageState: { cookies: [], origins: [] } });
       await context.route(isBlockedHost, (route) => route.abort());
       networkWatch.attach(context);
       contexts.push(context);

@@ -45,6 +45,6 @@ test('CUJ-14 chapters: add, reorder and delete persist, and deleting a chapter r
     const tree = await reader.readTree();
     const diffs = diffTrees({ chapters: expectedBeforeDelete.chapters.slice(0, 2) }, tree);
     expect(diffs, formatDifferences(diffs)).toEqual([]);
-    await expect(reader.curriculum.getByRole('link', { name: 'Lesson in B', exact: true })).toHaveCount(0);
+    await expect(reader.lessonLink('Lesson in B')).toHaveCount(0);
   });
 });
