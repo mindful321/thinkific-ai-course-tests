@@ -1,8 +1,6 @@
 # AI use
 
 A plain account of who did what. Nothing here is invented: where something didn't happen, it says so.
-Lines marked _(author to confirm)_ are left for the author to keep, change or remove.
-
 ## The author
 
 - Set up the Thinkific school and completed onboarding.
@@ -13,7 +11,6 @@ Lines marked _(author to confirm)_ are left for the author to keep, change or re
 - Created the GitHub repository and entered the password secret.
 - Asked for the extra checks: credentials in URLs, API errors, boundary values, and whether address fields
   and date pickers applied.
-- _(author to confirm)_ Reviewed the results and these documents before submission.
 
 ## The AI coding assistant
 
@@ -21,7 +18,7 @@ Lines marked _(author to confirm)_ are left for the author to keep, change or re
 - Wrote the framework, page objects, oracles and tests, ran them against the live school from a cloud
   container, investigated failures and fixed them.
 - Recommended marking known bugs as expected failures (`test.fail()`) so the suite stays green until they're
-  fixed. _(author to confirm)_
+  fixed. The author agreed.
 - Drafted these documents.
 - A second assistant session wrote the GitHub Actions workflows, the leak scanner and the Pages bundle.
 

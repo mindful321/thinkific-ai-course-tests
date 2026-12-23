@@ -145,4 +145,4 @@ evidence/        frozen results from named runs
 
 ## Time spent
 
-_To be filled in by the author._
+About 3 days.
