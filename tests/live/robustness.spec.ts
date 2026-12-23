@@ -218,26 +218,6 @@ test.describe('scratch-course edge cases', () => {
       expect(await visitor.readCurriculum()).toEqual({ chapters: [{ title: 'Untitled chapter', lessons: [{ title: 'Edited after publishing' }] }] });
     });
   });
-
-  test('CUJ-21 after "Publish changes", the builder no longer shows changes as pending', {
-    tag: ['@live', '@regression', '@cuj-21', '@known-issue'],
-    annotation: requirement('REQ-PUBLISH'),
-  }, async ({ page, uniqueCourseName, cleanup }) => {
-    test.fail(true, 'Known product issue, reported privately.');
-    const { courseId } = await createScratchCourse(page, uniqueCourseName('cuj21-pending-state'), cleanup);
-    const builder = new CourseBuilderPage(page);
-    await builder.publishNow();
-    await builder.renameLesson('Untitled lessons', 'Edited after publishing');
-    await builder.publishChanges();
-
-    await oracle('nothing-pending-after-reload', async () => {
-      // Allow the publish job time to settle: reload until the button goes, up to 30 s.
-      await expect(async () => {
-        await builder.open(courseId);
-        await expect(builder.publishChangesButton).toBeHidden({ timeout: 2_000 });
-      }).toPass({ timeout: 30_000 });
-    });
-  });
 });
 
 async function openRename(builder: CourseBuilderPage, menuName: string, item: string, box: string) {

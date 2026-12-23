@@ -59,7 +59,7 @@ what the preview showed is exactly what was saved and is still there in a fresh 
 | 18 | Edit the title after Build, then Create | live | The course gets the title shown on screen. Expected failure for a known issue |
 | 19 | Two tabs on the same course | live | A rename conflict saves one of the two names, never a mix. Adding a lesson to a chapter deleted in the other tab is an expected failure for a known issue |
 | 20 | Lesson and chapter names: empty, spaces, 255 and 256 characters | live | Empty keeps the old name, 255 saves whole, 256 is refused with a message, checked after a reload |
-| 21 | Edit a published course | live | Visitors keep seeing the published version until "Publish changes", then see the edit. One test is an expected failure for a known issue |
+| 21 | Edit a published course | live | Visitors keep seeing the published version until "Publish changes", then see the edit |
 | 22 | Hostile and unusual prompts: prompt injection, French, "200 chapters" | live | The outline stays well formed with no raw JSON or markup; language and chapter count are reported |
 | – | Course name boundaries: 255 and 256 characters, empty, spaces, accents and emoji | live | Names are typed key by key, so the box's own 255-character limit applies as it does for a person. Two of these track known issues |
 | – | Description of 20,000 characters | live | Still builds a well-formed outline |
@@ -152,8 +152,8 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
 
 ## Product issues
 
-Likely product issues found while testing were shared privately with Thinkific. Ten tests are tagged
-`@known-issue`: nine are expected failures that will turn red once the issue is fixed, and one records the
+Likely product issues found while testing were shared privately with Thinkific. Nine tests are tagged
+`@known-issue`: eight are expected failures that will turn red once the issue is fixed, and one records the
 behaviour without failing. Their titles are left out of the public report.
 
 ## AI use
