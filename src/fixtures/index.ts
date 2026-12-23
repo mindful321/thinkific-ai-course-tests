@@ -1,4 +1,4 @@
-import { test as base, Page, TestInfo } from '@playwright/test';
+import { test as base, devices, Page, TestInfo } from '@playwright/test';
 import { AUTH_STATE } from '../../config/env';
 import { isBlockedHost } from '../../config/network';
 import { courseName } from './naming';
@@ -34,6 +34,8 @@ type Fixtures = {
   /** Passive watch on every context of the test: credentials in URLs (fails) and API errors (reported). */
   networkWatch: NetworkWatch;
 };
+
+const DESKTOP_DEVICE: Record<string, string> = { chromium: 'Desktop Chrome', firefox: 'Desktop Firefox', webkit: 'Desktop Safari' };
 
 export const test = base.extend<Fixtures>({
   networkWatch: [async ({}, use, testInfo) => {
@@ -78,7 +80,9 @@ export const test = base.extend<Fixtures>({
     });
     if (!tasks.length) return;
     // Teardown gets its own context, so a broken test page or an installed fault can't block it.
-    const context = await browser.newContext({ ...testInfo.project.use, storageState: AUTH_STATE, serviceWorkers: 'block' });
+    // Desktop size whatever the project emulates: the page objects' delete path is the desktop layout.
+    const desktop = devices[DESKTOP_DEVICE[browser.browserType().name()] ?? 'Desktop Chrome'];
+    const context = await browser.newContext({ ...desktop, baseURL: testInfo.project.use.baseURL, storageState: AUTH_STATE, serviceWorkers: 'block' });
     await context.route(isBlockedHost, (route) => route.abort());
     const page = await context.newPage();
     for (const task of tasks.reverse()) {

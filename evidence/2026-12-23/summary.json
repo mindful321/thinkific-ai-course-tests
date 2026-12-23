@@ -1,11 +1,11 @@
 {
-  "startTime": 1797984512680,
+  "startTime": 1797990687918,
   "tests": [
     {
       "title": "accessibility scan: outline screen, outline preview, course builder",
       "lane": "stubbed-ai",
       "outcome": "passed",
-      "durationMs": 19046,
+      "durationMs": 19389,
       "retries": 0,
       "knownIssue": false,
       "requirements": []
@@ -14,7 +14,7 @@
       "title": "CUJ-5 AI failure: error shown, prompt kept, nothing created, retry works",
       "lane": "stubbed-ai",
       "outcome": "passed",
-      "durationMs": 5677,
+      "durationMs": 5922,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -22,10 +22,43 @@
       ]
     },
     {
+      "title": "CUJ-14 chapters: add, reorder and delete persist, and deleting a chapter removes its lessons",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 38240,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-CHAPTERS"
+      ]
+    },
+    {
       "title": "course name boundaries: limits that are handled well",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 61825,
+      "durationMs": 62092,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-NAME-BOUNDARY"
+      ]
+    },
+    {
+      "title": "(known product issue, reported privately)",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 23482,
+      "retries": 0,
+      "knownIssue": true,
+      "requirements": [
+        "REQ-NAME-BOUNDARY"
+      ]
+    },
+    {
+      "title": "a name of only spaces is rejected with the reason shown",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 28440,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -36,7 +69,51 @@
       "title": "CUJ-1 create a course with AI: the saved curriculum equals the preview",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 47015,
+      "durationMs": 39159,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-CREATE-AI"
+      ]
+    },
+    {
+      "title": "CUJ-1 create a course with AI: the saved curriculum equals the preview",
+      "lane": "live-firefox",
+      "outcome": "passed",
+      "durationMs": 46882,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-CREATE-AI"
+      ]
+    },
+    {
+      "title": "CUJ-1 create a course with AI: the saved curriculum equals the preview",
+      "lane": "live-webkit",
+      "outcome": "passed",
+      "durationMs": 39308,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-CREATE-AI"
+      ]
+    },
+    {
+      "title": "CUJ-1 create a course with AI: the saved curriculum equals the preview",
+      "lane": "live-phone-android",
+      "outcome": "passed",
+      "durationMs": 41720,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-CREATE-AI"
+      ]
+    },
+    {
+      "title": "CUJ-1 create a course with AI: the saved curriculum equals the preview",
+      "lane": "live-phone-iphone",
+      "outcome": "passed",
+      "durationMs": 41926,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -47,7 +124,7 @@
       "title": "a 20,000-character description still builds a well-formed outline",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 22394,
+      "durationMs": 12797,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -58,7 +135,7 @@
       "title": "CUJ-4 input validation › empty title and description are rejected without calling the AI",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 2324,
+      "durationMs": 1788,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -69,7 +146,7 @@
       "title": "CUJ-4 input validation › a title without a description is rejected",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 2147,
+      "durationMs": 1816,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -77,10 +154,197 @@
       ]
     },
     {
+      "title": "(known product issue, reported privately)",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 10749,
+      "retries": 0,
+      "knownIssue": true,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "CUJ-4 input validation › empty title and description are rejected without calling the AI",
+      "lane": "live-firefox",
+      "outcome": "passed",
+      "durationMs": 4052,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "CUJ-4 input validation › a title without a description is rejected",
+      "lane": "live-firefox",
+      "outcome": "passed",
+      "durationMs": 2980,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "(known product issue, reported privately)",
+      "lane": "live-firefox",
+      "outcome": "passed",
+      "durationMs": 12369,
+      "retries": 0,
+      "knownIssue": true,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "CUJ-4 input validation › empty title and description are rejected without calling the AI",
+      "lane": "live-webkit",
+      "outcome": "passed",
+      "durationMs": 2491,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "CUJ-4 input validation › a title without a description is rejected",
+      "lane": "live-webkit",
+      "outcome": "passed",
+      "durationMs": 2380,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "(known product issue, reported privately)",
+      "lane": "live-webkit",
+      "outcome": "passed",
+      "durationMs": 11098,
+      "retries": 0,
+      "knownIssue": true,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "CUJ-4 input validation › empty title and description are rejected without calling the AI",
+      "lane": "live-phone-android",
+      "outcome": "passed",
+      "durationMs": 2354,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "CUJ-4 input validation › a title without a description is rejected",
+      "lane": "live-phone-android",
+      "outcome": "passed",
+      "durationMs": 2263,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "(known product issue, reported privately)",
+      "lane": "live-phone-android",
+      "outcome": "passed",
+      "durationMs": 11682,
+      "retries": 0,
+      "knownIssue": true,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "CUJ-4 input validation › empty title and description are rejected without calling the AI",
+      "lane": "live-phone-iphone",
+      "outcome": "passed",
+      "durationMs": 2784,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "CUJ-4 input validation › a title without a description is rejected",
+      "lane": "live-phone-iphone",
+      "outcome": "passed",
+      "durationMs": 2510,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "(known product issue, reported privately)",
+      "lane": "live-phone-iphone",
+      "outcome": "passed",
+      "durationMs": 10698,
+      "retries": 0,
+      "knownIssue": true,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
+    },
+    {
+      "title": "CUJ-11 double-clicking \"Create course\" makes exactly one course",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 33072,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-CREATE-ONCE"
+      ]
+    },
+    {
+      "title": "CUJ-12 interrupting the AI while it builds › refreshing the page: no course is created and the form works again",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 36621,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-INTERRUPT"
+      ]
+    },
+    {
+      "title": "CUJ-12 interrupting the AI while it builds › going back: no course is created behind the user's back",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 40298,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-INTERRUPT"
+      ]
+    },
+    {
+      "title": "CUJ-12 interrupting the AI while it builds › losing the connection: the build finishes once the connection is back",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 23443,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-INTERRUPT"
+      ]
+    },
+    {
       "title": "CUJ-9 create a course with AI using only the keyboard",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 30595,
+      "durationMs": 31575,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -91,7 +355,7 @@
       "title": "CUJ-10 create from scratch: a blank course with no AI chapters",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 26671,
+      "durationMs": 24855,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -102,7 +366,7 @@
       "title": "CUJ-7 reorder lessons by keyboard: the new order persists",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 27567,
+      "durationMs": 27532,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -113,7 +377,7 @@
       "title": "CUJ-8 delete a course: it is gone after reload",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 20544,
+      "durationMs": 24294,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -124,7 +388,7 @@
       "title": "CUJ-6 lesson content: text added to a lesson is still there after reload",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 29453,
+      "durationMs": 26271,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -132,10 +396,32 @@
       ]
     },
     {
+      "title": "CUJ-13 publish an AI course: visitors see exactly what the instructor built, and unpublishing hides it",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 42267,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-PUBLISH"
+      ]
+    },
+    {
+      "title": "(known product issue, reported privately)",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 15370,
+      "retries": 0,
+      "knownIssue": true,
+      "requirements": [
+        "REQ-PUBLISH"
+      ]
+    },
+    {
       "title": "CUJ-3 rebuild before creating: the preview is replaced and no course exists yet",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 41285,
+      "durationMs": 36881,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -143,10 +429,65 @@
       ]
     },
     {
+      "title": "CUJ-15 code-like text in the title, description and a lesson is shown as plain text and never runs",
+      "lane": "live",
+      "outcome": "passed",
+      "durationMs": 36374,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-TEXT-SAFE"
+      ]
+    },
+    {
       "title": "saved session opens the admin courses page",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 3155,
+      "durationMs": 2980,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-AUTH-1"
+      ]
+    },
+    {
+      "title": "saved session opens the admin courses page",
+      "lane": "live-firefox",
+      "outcome": "passed",
+      "durationMs": 3658,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-AUTH-1"
+      ]
+    },
+    {
+      "title": "saved session opens the admin courses page",
+      "lane": "live-webkit",
+      "outcome": "passed",
+      "durationMs": 3782,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-AUTH-1"
+      ]
+    },
+    {
+      "title": "saved session opens the admin courses page",
+      "lane": "live-phone-android",
+      "outcome": "passed",
+      "durationMs": 3029,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-AUTH-1"
+      ]
+    },
+    {
+      "title": "saved session opens the admin courses page",
+      "lane": "live-phone-iphone",
+      "outcome": "passed",
+      "durationMs": 3986,
       "retries": 0,
       "knownIssue": false,
       "requirements": [
@@ -157,7 +498,29 @@
       "title": "CUJ-2 update an AI-generated course: edits persist exactly",
       "lane": "live",
       "outcome": "passed",
-      "durationMs": 38382,
+      "durationMs": 35495,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-UPDATE-OUTLINE"
+      ]
+    },
+    {
+      "title": "CUJ-2 update an AI-generated course: edits persist exactly",
+      "lane": "live-firefox",
+      "outcome": "passed",
+      "durationMs": 41811,
+      "retries": 0,
+      "knownIssue": false,
+      "requirements": [
+        "REQ-UPDATE-OUTLINE"
+      ]
+    },
+    {
+      "title": "CUJ-2 update an AI-generated course: edits persist exactly",
+      "lane": "live-webkit",
+      "outcome": "passed",
+      "durationMs": 42158,
       "retries": 0,
       "knownIssue": false,
       "requirements": [

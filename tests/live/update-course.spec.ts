@@ -5,7 +5,7 @@ import { applyEdits, diffTrees, EditOp, formatDifferences } from '../../src/orac
 import { GOLDEN_PROMPTS } from '../../src/data/prompts';
 
 test('CUJ-2 update an AI-generated course: edits persist exactly', {
-  tag: ['@live', '@smoke', '@regression', '@cuj-2'],
+  tag: ['@live', '@smoke', '@regression', '@cuj-2', '@cross-browser'],
   annotation: requirement('REQ-UPDATE-OUTLINE'),
 }, async ({ page, freshPage, uniqueCourseName, cleanup }) => {
   test.slow();

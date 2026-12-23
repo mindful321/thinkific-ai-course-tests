@@ -54,10 +54,13 @@ export default defineConfig({
       metadata: { lane: 'live' },
       use: { ...devices['Desktop Chrome'], ...browserUse },
     },
+    // Other browsers run a small @cross-browser set: sign-in, create with AI, update, validation (two AI
+    // generations per project). Phone sizes run @phone: sign-in, validation and create with AI. Editing a
+    // course at phone size uses a different layout that these page objects don't cover yet (README, limits).
     {
       name: 'live-firefox',
       testDir: './tests/live',
-      grep: /@smoke/,
+      grep: /@cross-browser/,
       default: false,
       metadata: { lane: 'live' },
       use: { ...devices['Desktop Firefox'], ...browserUse },
@@ -65,10 +68,26 @@ export default defineConfig({
     {
       name: 'live-webkit',
       testDir: './tests/live',
-      grep: /@smoke/,
+      grep: /@cross-browser/,
       default: false,
       metadata: { lane: 'live' },
       use: { ...devices['Desktop Safari'], ...browserUse },
+    },
+    {
+      name: 'live-phone-android',
+      testDir: './tests/live',
+      grep: /@phone/,
+      default: false,
+      metadata: { lane: 'live' },
+      use: { ...devices['Pixel 7'], ...browserUse },
+    },
+    {
+      name: 'live-phone-iphone',
+      testDir: './tests/live',
+      grep: /@phone/,
+      default: false,
+      metadata: { lane: 'live' },
+      use: { ...devices['iPhone 15'], ...browserUse },
     },
   ],
 });

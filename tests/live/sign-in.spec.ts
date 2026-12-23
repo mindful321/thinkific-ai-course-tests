@@ -7,7 +7,7 @@ import { isBlockedHost } from '../../config/network';
  * before spending AI generations on the real journeys.
  */
 test('saved session opens the admin courses page', {
-  tag: ['@live', '@smoke', '@signin'],
+  tag: ['@live', '@smoke', '@signin', '@cross-browser', '@phone'],
   annotation: requirement('REQ-AUTH-1'),
 }, async ({ page }) => {
   await page.context().route(isBlockedHost, (route) => route.abort());

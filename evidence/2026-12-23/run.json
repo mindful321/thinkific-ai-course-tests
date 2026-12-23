@@ -1,5 +1,5 @@
 {
   "where": "a cloud container (Linux), not GitHub Actions",
   "why": "Thinkific's Cloudflare check blocks GitHub-hosted runners before the sign-in page loads. This was confirmed with one sign-in run, no attempt was made to get past it, and Thinkific's recruiting team agreed to running the live tests outside GitHub.",
-  "command": "npm run test:report (npx playwright test --project=live --project=stubbed-ai --grep-invert @known-issue)"
+  "command": "npx playwright test --project=live --project=stubbed-ai --project=live-firefox --project=live-webkit --project=live-phone-android --project=live-phone-iphone"
 }

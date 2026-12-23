@@ -5,7 +5,7 @@ import { deleteCourseLater } from '../../src/fixtures/journeys';
 
 /** No generation is triggered here, so these cost no AI calls. */
 test.describe('CUJ-4 input validation', {
-  tag: ['@live', '@regression', '@cuj-4'],
+  tag: ['@live', '@regression', '@cuj-4', '@cross-browser', '@phone'],
   annotation: requirement('REQ-VALIDATION'),
 }, () => {
   test('empty title and description are rejected without calling the AI', async ({ page }) => {

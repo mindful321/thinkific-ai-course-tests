@@ -27,6 +27,10 @@ export class CourseBuilderPage {
   }
 
   async waitForCurriculum(): Promise<void> {
+    // Observed at phone sizes: the curriculum is hidden behind "Toggle course navigation" in the lesson editor.
+    const toggle = this.frame.getByRole('button', { name: 'Toggle course navigation' });
+    await expect(this.curriculum.or(toggle).first()).toBeVisible({ timeout: 30_000 });
+    if (!(await this.curriculum.isVisible())) await toggle.click();
     await expect(this.curriculum).toBeVisible({ timeout: 30_000 });
     await expect(this.curriculum.getByRole('button', { name: /^Chapter actions for / }).first()).toBeVisible();
   }
@@ -105,10 +109,19 @@ export class CourseBuilderPage {
    * `steps` > 0 moves down, < 0 moves up. Waits for the ReorderLesson save.
    */
   async moveLessonByKeyboard(title: string, steps: number): Promise<void> {
+    await this.moveByKeyboard(`Reorder lesson: ${title}`, title, steps, 'ReorderLesson');
+  }
+
+  /** Same as moveLessonByKeyboard, for a chapter (observed: saves with ReorderChapter). */
+  async moveChapterByKeyboard(title: string, steps: number): Promise<void> {
+    await this.moveByKeyboard(`Reorder chapter: ${title}`, title, steps, 'ReorderChapter');
+  }
+
+  private async moveByKeyboard(handleName: string, title: string, steps: number, operation: string): Promise<void> {
     // Observed: Space picks up (aria-pressed="true"), each arrow is announced in the live region
-    // "Moved to position N of M in chapter …", and Space drops ("Dropped <title>") then saves with ReorderLesson.
+    // "Moved to position N of M ...", and Space drops ("Dropped <title>") then saves.
     // Arrows sent before the previous move is announced were lost, so each one waits for its announcement.
-    const handle = this.curriculum.getByRole('button', { name: `Reorder lesson: ${title}`, exact: true });
+    const handle = this.curriculum.getByRole('button', { name: handleName, exact: true });
     const live = this.frame.locator('[id^="DndLiveRegion"]');
     await handle.focus();
     await handle.press('Space');
@@ -120,10 +133,75 @@ export class CourseBuilderPage {
       await handle.page().keyboard.press(steps > 0 ? 'ArrowDown' : 'ArrowUp');
       await expect(live).toContainText(`Moved to position ${position} of`);
     }
-    const saved = this.saved('ReorderLesson');
+    const saved = this.saved(operation);
     await handle.page().keyboard.press('Space');
     await expect(live).toContainText(`Dropped ${title}`);
     await saved;
+  }
+
+  /** "Add chapter" at the bottom of the curriculum (observed: inline "New chapter name" box, saves with CreateChapter). */
+  async addChapter(name: string): Promise<void> {
+    await this.curriculum.getByRole('button', { name: 'Add chapter' }).click();
+    await this.saveNewChapter(name);
+  }
+
+  /** Chapter actions > "Add chapter below". */
+  async addChapterBelow(after: string, name: string): Promise<void> {
+    await this.curriculum.getByRole('button', { name: `Chapter actions for ${after}`, exact: true }).click();
+    await this.frame.getByRole('menuitem', { name: 'Add chapter below' }).click();
+    await this.saveNewChapter(name);
+  }
+
+  private async saveNewChapter(name: string): Promise<void> {
+    const box = this.curriculum.getByRole('textbox', { name: 'New chapter name' });
+    await box.fill(name);
+    const saved = this.saved('CreateChapter');
+    await box.press('Enter');
+    await saved;
+    await expect(this.curriculum.getByRole('button', { name: `Chapter actions for ${name}`, exact: true }).locator('visible=true')).toBeVisible();
+  }
+
+  /** Chapter actions > Delete chapter > confirm (observed: saves with RemoveChapter). */
+  async deleteChapter(title: string): Promise<void> {
+    await this.curriculum.getByRole('button', { name: `Chapter actions for ${title}`, exact: true }).click();
+    await this.frame.getByRole('menuitem', { name: 'Delete chapter' }).click();
+    const saved = this.saved('RemoveChapter');
+    await this.frame.getByRole('dialog', { name: 'Delete chapter' }).getByRole('button', { name: 'Delete' }).click();
+    await saved;
+  }
+
+  /** The visible "Publish" menu button in the top bar (it renders twice; one copy is hidden). */
+  get publishMenu(): Locator {
+    return this.page.getByTestId('publish-action-menu').locator('visible=true');
+  }
+
+  /** Publish menu > "Publish now": returns the dialog, before it is confirmed. */
+  async openPublishDialog(): Promise<Locator> {
+    await this.publishMenu.click();
+    await this.page.getByRole('menuitem', { name: /^Publish now/ }).click();
+    const dialog = this.page.getByTestId('product-publish-modal');
+    await expect(dialog).toBeVisible();
+    return dialog;
+  }
+
+  /** Publishes the course and returns the landing page path from the "Your course is published" dialog. */
+  async publishNow(): Promise<string> {
+    const dialog = await this.openPublishDialog();
+    await dialog.getByRole('button', { name: 'Publish' }).click();
+    const done = this.page.getByRole('dialog', { name: 'Your course is published' });
+    await expect(done).toBeVisible({ timeout: 60_000 });
+    const url = /https:\/\/\S+?(\/courses\/\S+)/.exec(await done.innerText())?.[1];
+    if (!url) throw new Error('No course link in the published dialog');
+    await done.getByRole('button', { name: 'Close modal' }).click();
+    return url;
+  }
+
+  /** Publish menu > Unpublish > confirm. Waits until the menu offers "Publish" again. */
+  async unpublish(): Promise<void> {
+    await this.publishMenu.click();
+    await this.page.getByRole('menuitem', { name: 'Unpublish' }).click();
+    await this.page.getByRole('dialog', { name: 'Unpublish course' }).getByRole('button', { name: 'Unpublish' }).click();
+    await expect(this.publishMenu).toHaveText('Publish', { timeout: 30_000 });
   }
 
   /** Opens a lesson's editor from the curriculum tree (link named after the lesson). */
@@ -210,6 +288,11 @@ export class CourseBuilderPage {
   }
 
   async courseName(): Promise<string> {
+    // Observed at phone sizes: "Course settings" moves into a menu, and the page heading reads "Edit <name>".
+    const phoneHeading = this.page.getByRole('heading', { level: 1, name: /^Edit / });
+    if (!(await this.settingsButton.isVisible()) && (await phoneHeading.isVisible())) {
+      return (await phoneHeading.innerText()).replace(/^Edit /, '');
+    }
     await this.settingsButton.click();
     const value = await this.settingsDialog.getByRole('textbox', { name: 'Course Name' }).inputValue();
     await this.settingsDialog.getByRole('button', { name: 'Close modal' }).click();

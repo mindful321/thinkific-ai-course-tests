@@ -49,10 +49,18 @@ what the preview showed is exactly what was saved and is still there in a fresh 
 | 8 | Delete a course | live | The course is gone from the list after a reload |
 | 9 | Create a course using only the keyboard | live | Every control is reachable with Tab, and focus is visibly shown (compared pixel by pixel) |
 | 10 | Create from scratch, the non-AI control | live | A blank course with one placeholder chapter and lesson |
+| 11 | Double-click "Create course" | live | Exactly one create request is sent and one course exists |
+| 12 | Interrupt the AI while it builds: refresh, Back, lost connection | live | No course is created behind the user's back; the form works again; offline, the build finishes once the connection returns |
+| 13 | Publish, then unpublish | live | A logged-out visitor sees exactly the built title and curriculum; after unpublishing the curriculum is gone. One test is an expected failure for a known issue |
+| 14 | Chapters: add, add below, reorder by keyboard, delete | live | The order persists after a reload, and deleting a chapter removes its lessons |
+| 15 | Code-like text in the title, description and a lesson name | live | Nothing runs (harmless markers only set a flag), no browser dialog opens, and the text is shown as text or with the markup removed |
 | – | Course name boundaries: 255, 256, 1,000 characters, empty, spaces, accents and emoji | live | Two of these track known issues |
 | – | Description of 20,000 characters | live | Still builds a well-formed outline |
 | – | Accessibility scans of three screens | stubbed AI | Report only: axe results attached, never fails |
 | – | Sign-in smoke | live | The saved session opens the admin |
+
+**Other browsers and phone sizes.** Sign-in, journeys 1, 2 and 4 also run on Firefox and WebKit (Safari's
+engine). Sign-in, journeys 1 and 4 run at an Android phone size (Pixel 7) and an iPhone size (iPhone 15).
 
 **Every live test also runs two passive network checks.** It fails if the account email or password appears
 in any URL the browser requests, and it attaches any API error (HTTP errors, GraphQL errors, failed mutation
@@ -83,6 +91,10 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
 | REQ-KEYBOARD-CREATE | tests/live/keyboard-create |
 | REQ-NAME-BOUNDARY | tests/live/course-name-boundaries |
 | REQ-DESCRIPTION-BOUNDARY | tests/live/description-boundaries |
+| REQ-CREATE-ONCE, REQ-INTERRUPT | tests/live/interruptions |
+| REQ-PUBLISH | tests/live/publishing |
+| REQ-CHAPTERS | tests/live/chapters |
+| REQ-TEXT-SAFE | tests/live/script-text |
 
 ## Decisions and trade-offs
 
@@ -100,7 +112,7 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
   exists and turns red when it's fixed, prompting removal.
 - **Blank courses run one at a time** under a Playwright lock, because creating several at once on one shared account was unreliable.
   The rest of the suite runs in parallel.
-- **About 6 real AI generations per full run**, to keep load on Thinkific's model low. Journeys that don't need
+- **About 12 real AI generations for the Chromium suite, and 2 more per other browser or phone size**, to keep load on Thinkific's model low. Journeys that don't need
   the model start from scratch or use the recording.
 - **CI:** GitHub Actions runs type-check, lint, the offline lane and the leak scan, and publishes the HTML report
   to GitHub Pages. Traces and video are off in CI, and the leak scan blocks any upload that contains a credential
@@ -114,7 +126,11 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
   that way, an approach Thinkific's recruiting team agreed to.
 - One shared test account for every worker and run.
 - No API token, so setup and teardown go through the UI.
-- Chromium only for the full suite.
+- The full suite runs on Chromium. Firefox, WebKit and phone sizes run a smaller set. Editing a course at phone
+  size uses a different layout (the curriculum sits behind a menu button) that the page objects don't cover yet.
+- Publishing is checked from a logged-out visitor's view of the course page. Checking what an enrolled learner
+  sees inside the course would need a second, learner account.
+- Real Safari and real phones weren't used: WebKit and device emulation in Playwright stand in for them.
 - The accessibility scans are automated checks of three screens, not an audit.
 - Address fields and date pickers aren't part of the AI course flow, so they aren't tested. The nearest date
   input is the drip schedule in course settings, outside this assignment's scope.
@@ -122,7 +138,7 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
 ## Product issues
 
 Likely product issues found while testing were shared privately with Thinkific. Tests tagged `@known-issue`
-cover four of them as expected failures; they are left out of the public report and will turn red once fixed.
+cover five of them as expected failures; they are left out of the public report and will turn red once fixed.
 
 ## AI use
 
@@ -132,7 +148,7 @@ See `docs/AI_USE.md`.
 
 ```
 config/          env.ts (validated, no secret defaults), network.ts (blocked analytics hosts)
-src/pages/       page objects: OutlineBuilderPage, CourseBuilderPage, CoursesListPage
+src/pages/       page objects: OutlineBuilderPage, CourseBuilderPage, CoursesListPage, CourseLandingPage
 src/oracles/     pure functions: tree diff, edit application, structure invariants, relevance
 src/fixtures/    oracle() steps, freshPage, cleanup, network watch, AI stub, axe helper
 scripts/         global-setup-auth, janitor, leak-scan, build-pages-bundle, kill-matrix (placeholder)

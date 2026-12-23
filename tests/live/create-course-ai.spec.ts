@@ -5,7 +5,7 @@ import { checkStructure, diffTrees, formatDifferences } from '../../src/oracles/
 import { GOLDEN_PROMPTS } from '../../src/data/prompts';
 
 test('CUJ-1 create a course with AI: the saved curriculum equals the preview', {
-  tag: ['@live', '@smoke', '@regression', '@cuj-1'],
+  tag: ['@live', '@smoke', '@regression', '@cuj-1', '@cross-browser', '@phone'],
   annotation: requirement('REQ-CREATE-AI'),
 }, async ({ page, freshPage, uniqueCourseName, cleanup }, testInfo) => {
   test.slow(); // real AI generation

@@ -73,3 +73,29 @@ Screenshots are kept out of the repository because they show the admin UI.
 |---|---|---|
 | Keyboard create flow | observed (partial) | Tab order on the outline screen: title → prompt → Build/Rebuild → Start from scratch → Create course → feedback buttons. All reachable. A full keyboard-only run was not done. |
 | Landmark for axe | observed | The outline form sits directly in `main`; the builder is `main "Course Builder"` wrapping the iframe, whose own `main` holds the curriculum. Scans need `include` on `main` (and run inside the frame for the builder). |
+
+## Added 2026-12-23: chapters, publishing, interruptions, phone layout
+
+Observed on the live school before the tests were written.
+
+- **Chapters.** "Add chapter" (bottom of the curriculum) and Chapter actions > "Add chapter below" both open an
+  inline textbox "New chapter name"; Enter saves with `CreateChapter`. Chapter actions also offers "Rename
+  chapter", "Copy lesson from" and "Delete chapter". Delete asks in a dialog "Delete chapter" and saves with
+  `RemoveChapter`. Each chapter has a "Reorder chapter: <title>" handle; keyboard moves are announced in the same
+  live region as lessons and saved with `ReorderChapter`.
+- **Publishing.** The top bar's `data-qa="publish-action-menu"` (rendered twice, one copy hidden) opens a menu:
+  "Publish now" and "Set to preorder" while in draft, "Set to preorder" and "Unpublish" once published.
+  "Publish now" opens `data-qa="product-publish-modal"`; confirming sends `PublishCourseContent` and polls
+  `CourseContentPublishJobStatus`, then shows "Your course is published" with the course link
+  (`/courses/<slug>`). "Unpublish" asks in an "Unpublish course" dialog.
+- **Public course page** (`/courses/<slug>`), logged out: a "Banner" region with the title as the level-1
+  heading, and a "Course curriculum" region whose chapters are buttons that expand to list lessons, with
+  "Show more" for long curricula and an "About this course" list that includes "N lessons". When not published,
+  the page still loads but shows a placeholder curriculum and "0 lessons".
+- **Preview** (`data-qa="preview-button-canvas"`) switches the builder iframe to a full-screen learner preview
+  with "Close preview".
+- **Create course** sends one `CreateCourse` mutation and returns the new id.
+- **During generation:** refresh and Back abandon the build; no course is created. With the connection lost the
+  page keeps waiting, and the build completes once it returns.
+- **Phone sizes (Pixel 7, iPhone 15).** The curriculum is hidden behind "Toggle course navigation" in the lesson
+  editor, "Course settings" moves into a "Menu", and the page heading reads "Edit <course name>".
