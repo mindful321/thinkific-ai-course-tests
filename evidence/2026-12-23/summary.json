@@ -612,7 +612,7 @@
       ]
     },
     {
-      "title": "CUJ-17 the session ends mid-task: the user keeps their input, nothing is created, and the error says why",
+      "title": "CUJ-17 the session ends mid-task: the user keeps their input, nothing is created, and an error is shown",
       "lane": "live",
       "outcome": "passed",
       "durationMs": 6764,

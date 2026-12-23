@@ -26,7 +26,7 @@ async function visitorPage(browser: Browser): Promise<Page> {
   return context.newPage();
 }
 
-test('CUJ-17 the session ends mid-task: the user keeps their input, nothing is created, and the error says why', {
+test('CUJ-17 the session ends mid-task: the user keeps their input, nothing is created, and an error is shown', {
   tag: ['@live', '@regression', '@cuj-17'],
   annotation: requirement('REQ-SESSION'),
 }, async ({ page, browser, freshPage, networkWatch, uniqueCourseName }, testInfo) => {
