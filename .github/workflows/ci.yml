@@ -31,9 +31,9 @@ on:
         type: string
         default: ""
       browser:
-        description: Extra browsers for @smoke on the live lane
+        description: Extra browsers and phone viewports for the live lane (@cross-browser / @phone tests)
         type: choice
-        options: [chromium, firefox, webkit, all]
+        options: [chromium, firefox, webkit, phones, all]
         default: chromium
 
 permissions:
@@ -78,7 +78,8 @@ jobs:
             case "$BROWSER" in
               firefox) projects="$projects live-firefox"; browsers="chromium firefox" ;;
               webkit)  projects="$projects live-webkit";  browsers="chromium webkit" ;;
-              all)     projects="$projects live-firefox live-webkit"; browsers="chromium firefox webkit" ;;
+              phones)  projects="$projects live-phone-android live-phone-iphone"; browsers="chromium webkit" ;;
+              all)     projects="$projects live-firefox live-webkit live-phone-android live-phone-iphone"; browsers="chromium firefox webkit" ;;
             esac
           fi
           shards="[1,2]"

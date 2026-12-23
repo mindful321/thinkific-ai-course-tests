@@ -33,7 +33,7 @@ export type TestRow = {
   outcome: Outcome;
   durationMs: number;
   retries: number;
-  knownIssue: boolean; // marked test.fail(): asserts behaviour that currently fails
+  knownIssue: boolean; // tagged @known-issue or marked test.fail(): linked to a privately reported product issue
   annotations: { type: string; description?: string }[];
 };
 
@@ -41,8 +41,10 @@ const LANE_LABELS: Record<string, string> = {
   offline: 'Offline: no Thinkific calls (unit tests, harness and leak-scanner self-tests)',
   'stubbed-ai': 'Stubbed AI: real app, recorded AI generation response',
   live: 'Live: everything real',
-  'live-firefox': 'Live, Firefox (@smoke only)',
-  'live-webkit': 'Live, WebKit (@smoke only)',
+  'live-firefox': 'Live, Firefox (@cross-browser tests)',
+  'live-webkit': 'Live, WebKit (@cross-browser tests)',
+  'live-phone-android': 'Live, Android phone viewport, Pixel 7 (@phone tests)',
+  'live-phone-iphone': 'Live, iPhone viewport, iPhone 15 (@phone tests)',
 };
 
 const esc = (s: unknown) =>
@@ -61,14 +63,14 @@ const OUTCOME: Record<string, Outcome> = { expected: 'passed', unexpected: 'fail
 type Annotation = { type: string; description?: string };
 type JsonResult = { retry?: number; duration?: number };
 
-function toRow(title: string, lane: string, status: string, results: JsonResult[], annotations: Annotation[]): TestRow {
+function toRow(title: string, lane: string, status: string, results: JsonResult[], annotations: Annotation[], tags: string[] = []): TestRow {
   return {
     title,
     lane,
     outcome: OUTCOME[status] ?? 'skipped',
     durationMs: results.reduce((a, r) => a + (r.duration ?? 0), 0),
     retries: Math.max(0, ...results.map((r) => r.retry ?? 0)),
-    knownIssue: annotations.some((a) => a.type === 'fail'),
+    knownIssue: tags.includes('@known-issue') || annotations.some((a) => a.type === 'fail'),
     annotations,
   };
 }
@@ -76,7 +78,7 @@ function toRow(title: string, lane: string, status: string, results: JsonResult[
 // ---------- JSON reporter output (CI) ----------
 
 type JsonTest = { projectName: string; status: string; annotations?: Annotation[]; results?: JsonResult[] };
-type JsonSpec = { title: string; tests: JsonTest[] };
+type JsonSpec = { title: string; tags?: string[]; tests: JsonTest[] };
 type JsonSuite = { title: string; suites?: JsonSuite[]; specs?: JsonSpec[] };
 
 export function rowsFromJsonReport(results: { suites?: JsonSuite[] }): TestRow[] {
@@ -85,7 +87,9 @@ export function rowsFromJsonReport(results: { suites?: JsonSuite[] }): TestRow[]
       const here = s.title && !s.title.endsWith('.ts') ? [...trail, s.title] : trail;
       return [
         ...(s.specs ?? []).flatMap((sp) =>
-          sp.tests.map((t) => toRow([...here, sp.title].join(' › '), t.projectName, t.status, t.results ?? [], t.annotations ?? [])),
+          sp.tests.map((t) =>
+            toRow([...here, sp.title].join(' › '), t.projectName, t.status, t.results ?? [], t.annotations ?? [], (sp.tags ?? []).map(tag)),
+          ),
         ),
         ...walk(s.suites, here),
       ];
@@ -95,7 +99,18 @@ export function rowsFromJsonReport(results: { suites?: JsonSuite[] }): TestRow[]
 
 // ---------- HTML report (evidence) ----------
 
-type HtmlTest = { title: string; path?: string[]; projectName: string; outcome: string; annotations?: Annotation[]; results?: JsonResult[] };
+type HtmlTest = {
+  title: string;
+  path?: string[];
+  projectName: string;
+  outcome: string;
+  tags?: string[];
+  annotations?: Annotation[];
+  results?: JsonResult[];
+};
+
+// The JSON reporter stores tags without "@"; the HTML report keeps it.
+const tag = (t: string) => (t.startsWith('@') ? t : `@${t}`);
 
 /** Reads the data a Playwright HTML report embeds (a base64 zip of JSON files). */
 export function rowsFromHtmlReport(html: string): { rows: TestRow[]; startTime?: number } {
@@ -110,7 +125,9 @@ export function rowsFromHtmlReport(html: string): { rows: TestRow[]; startTime?:
       continue;
     }
     for (const t of (data.tests ?? []) as HtmlTest[]) {
-      rows.push(toRow([...(t.path ?? []), t.title].join(' › '), t.projectName, t.outcome, t.results ?? [], t.annotations ?? []));
+      rows.push(
+        toRow([...(t.path ?? []), t.title].join(' › '), t.projectName, t.outcome, t.results ?? [], t.annotations ?? [], (t.tags ?? []).map(tag)),
+      );
     }
   }
   return { rows, startTime };
@@ -164,8 +181,8 @@ export function testTable(rows: TestRow[]) {
     )
     .join('');
   const note = hidden
-    ? `<p class="muted">${hidden} more test${hidden > 1 ? 's check' : ' checks'} behaviour that currently fails in the product. ` +
-      `They are marked as expected failures, pass on that basis, and are reported privately rather than listed here.</p>`
+    ? `<p class="muted">${hidden} more test${hidden > 1 ? 's are' : ' is'} linked to known product issues. ` +
+      `${hidden > 1 ? 'They are' : 'It is'} counted in the lane totals above and reported privately rather than listed here.</p>`
     : '';
   return `<table><thead><tr><th>Test</th><th>Lane</th><th>Result</th><th>Time</th><th>Retries</th></tr></thead><tbody>${body}</tbody></table>${note}`;
 }

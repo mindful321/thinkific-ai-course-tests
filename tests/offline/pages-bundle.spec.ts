@@ -27,6 +27,14 @@ function fakeHtmlReport() {
         results: [{ retry: 0, duration: 5_000, errors: [{ message: 'Received https://planted-school.example.test/manage' }] }],
       },
       {
+        title: 'spaces-only name shows the reason',
+        projectName: 'live-phone-iphone',
+        outcome: 'expected',
+        tags: ['@live', '@known-issue'],
+        annotations: [],
+        results: [{ retry: 0, duration: 3_000 }],
+      },
+      {
         title: 'reorder lessons',
         projectName: 'stubbed-ai',
         outcome: 'flaky',
@@ -46,6 +54,7 @@ test.describe('Pages bundle: public summary of live runs', { tag: ['@offline'] }
     expect(rows.map((r) => [r.title, r.lane, r.outcome, r.retries])).toEqual([
       ['CUJ-1 create a course', 'live', 'passed', 0],
       ['CUJ-4 input validation › title-only create makes nothing', 'live', 'passed', 0],
+      ['spaces-only name shows the reason', 'live-phone-iphone', 'passed', 0],
       ['reorder lessons', 'stubbed-ai', 'flaky', 1],
     ]);
     expect(laneCounts(rows).get('live')).toEqual({ passed: 2, failed: 0, flaky: 0, skipped: 0 });
@@ -56,7 +65,8 @@ test.describe('Pages bundle: public summary of live runs', { tag: ['@offline'] }
     expect(html).not.toContain('PLANTED-FINDING');
     expect(html).not.toContain('planted-school');
     expect(html).not.toContain('title-only create makes nothing');
-    expect(html).toContain('1 more test checks behaviour that currently fails');
+    expect(html).not.toContain('spaces-only name shows the reason');
+    expect(html).toContain('2 more tests are linked to known product issues');
     expect(html).toContain('CUJ-1 create a course');
   });
 
@@ -71,6 +81,7 @@ test.describe('Pages bundle: public summary of live runs', { tag: ['@offline'] }
     expect(text).not.toContain('annotations');
     expect(text).toContain('"knownIssue":true');
     expect(text).not.toContain('title-only create makes nothing');
+    expect(text).not.toContain('spaces-only name shows the reason');
   });
 
   test('traceability maps requirements to tests without naming known issues', async () => {

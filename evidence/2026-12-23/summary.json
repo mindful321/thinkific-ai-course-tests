@@ -55,12 +55,12 @@
       ]
     },
     {
-      "title": "a name of only spaces is rejected with the reason shown",
+      "title": "(known product issue, reported privately)",
       "lane": "live",
       "outcome": "passed",
       "durationMs": 28440,
       "retries": 0,
-      "knownIssue": false,
+      "knownIssue": true,
       "requirements": [
         "REQ-NAME-BOUNDARY"
       ]
