@@ -14,7 +14,9 @@ export class CoursesListPage {
 
   async open(): Promise<void> {
     await this.page.goto('/manage/courses');
-    await expect(this.grid.or(this.emptyStateCreate)).toBeVisible({ timeout: 30_000 });
+    // The grid is drawn before its rows load, and reading it then looks like "no courses". Wait for the first card.
+    const firstCard = this.grid.getByRole('heading', { level: 2 });
+    await expect(firstCard.or(this.emptyStateCreate).first()).toBeVisible({ timeout: 30_000 });
   }
 
   /** Names of every course card shown (the page size of 25 is plenty for a test school). */

@@ -38,6 +38,11 @@ export class OutlineBuilderPage {
   async open(): Promise<void> {
     await this.page.goto('/hub/courses/outline');
     await expect(this.nameInput).toBeVisible();
+    // Visible is not the same as ready: wait until the page has finished setting the form up.
+    await expect.poll(
+      () => this.nameInput.evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactProps$'))),
+      { message: 'outline form is ready for input', timeout: 30_000 },
+    ).toBe(true);
   }
 
   async fill(name: string, prompt: string): Promise<void> {
