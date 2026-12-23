@@ -114,3 +114,10 @@ Observed on the live school before the tests were written.
   box and keeps the old name; 256 characters shows "255 characters max" inline.
 - **Editing a published course.** The top bar shows a "Publish changes" button. Clicking it sends
   `PublishCourseContent` then polls `JobStatus`, and a status region reads "Successfully published changes".
+
+## 2026-12-23 (hand testing): course name limit
+
+- **Course settings, Course Name** has `maxlength=255` (course hub and builder). Typing stops at 255. Tests must type into it; `fill()` skips the limit. The AI outline title box has no
+  `maxlength` but the server answers "Name is too long (maximum is 255 characters)" over 255.
+- **Lesson and chapter rename boxes** have no `maxlength`: a 256th character is taken, and Enter shows
+  "The lesson title must be 255 characters or less" (lesson) or "255 characters max" (chapter), staying in edit mode.

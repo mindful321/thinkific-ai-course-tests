@@ -45,9 +45,16 @@ export class OutlineBuilderPage {
     ).toBe(true);
   }
 
+  /**
+   * fill() acts like a paste but skips a box's maxlength. Neither box has one (docs/DISCOVERY.md); if that
+   * changes, fail loudly here rather than enter text no person could.
+   */
   async fill(name: string, prompt: string): Promise<void> {
-    await this.nameInput.fill(name);
-    await this.promptInput.fill(prompt);
+    for (const [box, text] of [[this.nameInput, name], [this.promptInput, prompt]] as const) {
+      const max = Number((await box.getAttribute('maxlength')) ?? Infinity);
+      if (text.length > max) throw new Error(`Text of ${text.length} characters exceeds the box's maxlength ${max}; type it instead`);
+      await box.fill(text);
+    }
   }
 
   /** Clicks Build (or Rebuild) and waits until a complete preview is shown. */

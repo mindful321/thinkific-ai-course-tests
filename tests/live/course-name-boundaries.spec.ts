@@ -3,10 +3,9 @@ import { createScratchCourse } from '../../src/fixtures/journeys';
 import { CourseBuilderPage } from '../../src/pages/CourseBuilderPage';
 
 /**
- * Boundary values for the course name, on the Settings dialog. The AI outline screen has no length limit
- * of its own (no maxlength, 300 characters accepted), and its title is only stored through the AI path,
- * which would cost a model call per case. Settings writes the same field with no AI cost.
- * Observed limit: 255 characters (docs/DISCOVERY.md).
+ * Boundary values for the course name, on the Settings dialog, which writes the same field as the AI outline
+ * screen with no model call per case. Names are typed key by key (trySetCourseName), so the box's own
+ * maxlength=255 applies exactly as it does for a person; setting the value directly would skip it.
  */
 test.describe.configure({ lock: 'scratch-course', timeout: 180_000 });
 
@@ -34,6 +33,14 @@ test('course name boundaries: limits that are handled well', {
     expect(await builder.courseName()).toBe(name);
   });
 
+  await oracle('typing-stops-at-the-limit', async () => {
+    const name = padTo(`${base}-`, MAX + 1, 'b');
+    const result = await builder.trySetCourseName(name);
+    expect(result.typedValue, 'the box stops taking keys at 255').toBe(name.slice(0, MAX));
+    expect(result.serverErrors).toEqual([]);
+    expect(await builder.courseName()).toBe(name.slice(0, MAX));
+  });
+
   await oracle('empty-name-blocked-before-saving', async () => {
     const before = await builder.courseName();
     const result = await builder.trySetCourseName('');
@@ -43,7 +50,7 @@ test('course name boundaries: limits that are handled well', {
   });
 });
 
-test('course name over the limit is saved whole or the user is told', {
+test('typing a course name past the limit tells the user it was cut', {
   tag: ['@live', '@regression', '@boundary', '@known-issue'],
   annotation: [requirement('REQ-NAME-BOUNDARY'), { type: 'known-issue', description: 'FIND-4' }],
 }, async ({ page, uniqueCourseName, cleanup }) => {
@@ -53,11 +60,10 @@ test('course name over the limit is saved whole or the user is told', {
   const builder = new CourseBuilderPage(page);
   const name = padTo(`${base}-`, MAX + 1, 'b');
 
-  await oracle('over-limit-handled', async () => {
+  await oracle('user-told-about-the-limit', async () => {
     const result = await builder.trySetCourseName(name);
-    const stored = await builder.courseName();
-    const toldTheUser = result.shownErrors.length > 0 || result.serverErrors.length > 0;
-    expect(stored === name || toldTheUser, 'over-limit name saved whole, or the user told why not').toBe(true);
+    // The 256th key is dropped by the box (checked in the test above); the question is whether anything says so.
+    expect([...result.shownWhileTyping, ...result.shownErrors], 'a counter or message about the limit').not.toEqual([]);
   });
 });
 

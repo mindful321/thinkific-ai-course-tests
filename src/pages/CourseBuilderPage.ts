@@ -273,9 +273,21 @@ export class CourseBuilderPage {
    * Types a course name and presses Save, without assuming it succeeds. Returns what the server said and
    * what the dialog shows, then closes the dialog (discarding unsaved changes). For boundary tests.
    */
-  async trySetCourseName(name: string): Promise<{ requestSent: boolean; savedName?: string; serverErrors: string[]; shownErrors: string[] }> {
+  /**
+   * Types the name the way a person does, key by key, so the field's own limits apply: the Course Name box
+   * has maxlength=255, and fill() would set a longer value directly and skip that limit.
+   * `typedValue` is what the box held after typing, before saving.
+   */
+  async trySetCourseName(name: string): Promise<{ requestSent: boolean; typedValue: string; shownWhileTyping: string[]; savedName?: string; serverErrors: string[]; shownErrors: string[] }> {
     await this.settingsButton.click();
-    await this.settingsDialog.getByRole('textbox', { name: 'Course Name' }).fill(name);
+    const box = this.settingsDialog.getByRole('textbox', { name: 'Course Name' });
+    await box.clear();
+    if (name) await box.pressSequentially(name);
+    const typedValue = await box.inputValue();
+    // A counter or limit message for the name, shown while typing. Only lines naming the 255 limit count:
+    // the description box has its own character counter, which must not be mistaken for one.
+    const shownWhileTyping = (await this.settingsDialog.innerText()).split('\n').map((l) => l.trim())
+      .filter((l) => /\b255\b/.test(l));
     const response = this.page
       .waitForResponse((r) => (r.request().postData() ?? '').includes('"operationName":"UpdateCourseSettings"'), { timeout: 10_000 })
       .catch(() => null);
@@ -295,6 +307,8 @@ export class CourseBuilderPage {
     await this.waitForCurriculum();
     return {
       requestSent: !!r,
+      typedValue,
+      shownWhileTyping,
       savedName: payload?.course?.name,
       serverErrors: (payload?.errors ?? []).map((e: { message: string }) => e.message),
       shownErrors,

@@ -21,6 +21,8 @@ test('a 20,000-character description still builds a well-formed outline', {
   await outline.fill(uniqueCourseName('long-description'), description);
 
   await oracle('long-description-accepted', async () => {
+    // fill() works like a paste here only because the box has no maxlength; this guards that assumption.
+    await expect(outline.promptInput).not.toHaveAttribute('maxlength', /.*/);
     await expect(outline.promptInput).toHaveValue(description);
   });
   await outline.build();

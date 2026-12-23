@@ -163,17 +163,29 @@ test.describe('scratch-course edge cases', () => {
       await builder.renameLesson('Untitled lessons', max);
       await builder.renameChapter('Untitled chapter', chapterMax);
     });
-    await oracle('256-characters-refused-with-a-message', async () => {
-      const box = await openRename(builder, `Lesson actions for ${max}`, 'Rename lesson', 'New lesson name');
-      await box.fill(`${max}X`);
-      await box.press('Enter');
-      await expect(builder.curriculum.getByText('255 characters max')).toBeVisible();
-      await box.press('Escape');
-      const chapterBox = await openRename(builder, `Chapter actions for ${chapterMax}`, 'Rename chapter', 'New chapter name');
-      await chapterBox.fill(`${chapterMax}X`);
-      await chapterBox.press('Enter');
-      await expect(builder.curriculum.getByText('255 characters max')).toBeVisible();
-      await chapterBox.press('Escape');
+    await oracle('a-256th-character-is-refused', async () => {
+      // The 256th character is typed as a key press, so a maxlength on the box applies as it would for a
+      // person. Either the box doesn't take it, or Save is refused with a message naming the 255 limit.
+      for (const [menu, item, boxName] of [
+        [`Lesson actions for ${max}`, 'Rename lesson', 'New lesson name'],
+        [`Chapter actions for ${chapterMax}`, 'Rename chapter', 'New chapter name'],
+      ] as const) {
+        const box = await openRename(builder, menu, item, boxName);
+        await box.fill(boxName === 'New lesson name' ? max : chapterMax);
+        await box.press('End');
+        await box.press('X');
+        const typed = await box.inputValue();
+        if (typed.length === 256) {
+          await box.press('Enter');
+          // Observed wording differs: lessons say "...must be 255 characters or less", chapters "255 characters max".
+          await expect(builder.curriculum.getByText(/255 characters/).first()).toBeVisible();
+        }
+        test.info().annotations.push({
+          type: 'observation',
+          description: `${boxName}: ${typed.length === 256 ? 'took the key, refused on save' : 'box stopped at 255'}`,
+        });
+        await box.press('Escape');
+      }
     });
     await oracle('saved-names-after-reload', async () => {
       const reader = new CourseBuilderPage(await freshPage());

@@ -61,7 +61,7 @@ what the preview showed is exactly what was saved and is still there in a fresh 
 | 20 | Lesson and chapter names: empty, spaces, 255 and 256 characters | live | Empty keeps the old name, 255 saves whole, 256 is refused with a message, checked after a reload |
 | 21 | Edit a published course | live | Visitors keep seeing the published version until "Publish changes", then see the edit. One test is an expected failure for a known issue |
 | 22 | Hostile and unusual prompts: prompt injection, French, "200 chapters" | live | The outline stays well formed with no raw JSON or markup; language and chapter count are reported |
-| – | Course name boundaries: 255, 256, 1,000 characters, empty, spaces, accents and emoji | live | Two of these track known issues |
+| – | Course name boundaries: 255 and 256 characters, empty, spaces, accents and emoji | live | Names are typed key by key, so the box's own 255-character limit applies as it does for a person. Two of these track known issues |
 | – | Description of 20,000 characters | live | Still builds a well-formed outline |
 | – | Accessibility scans of three screens | stubbed AI | Report only: axe results attached, never fails |
 | – | Sign-in smoke | live | The saved session opens the admin |
@@ -114,6 +114,9 @@ Each test carries a requirement id as an annotation, shown in the HTML report.
 - **AI output is never compared to fixed text.** Structure invariants gate; prompt relevance is reported only.
 - **Three lanes, each its own Playwright project**, so a stubbed pass is never counted as a live pass. Only the
   generation response is stubbed, from a dated recording in `tests/fixtures/ai/`.
+- **Text is entered the way a person enters it.** Where a box has a length limit, the text is typed key by key,
+  because `fill()` sets the value directly and skips `maxlength`. Long text goes in with `fill()` (like a paste)
+  only where the box has no limit, and the page object checks that.
 - **Selectors come from observation.** Every locator traces to an entry in `docs/DISCOVERY.md`. The app's test
   ids are on `data-qa`, so `testIdAttribute` is set to that.
 - **Retries cover infrastructure errors only** (crashes, network resets). A failed assertion is never retried.
