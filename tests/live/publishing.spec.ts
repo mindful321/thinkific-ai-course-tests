@@ -71,19 +71,31 @@ test('CUJ-13 publish an AI course: visitors see exactly what the instructor buil
 test.describe('publishing checks on a blank course', () => {
   test.describe.configure({ lock: 'scratch-course', timeout: 180_000 });
 
-  test('the "Review" link in the publish dialog opens a page', {
+  test('clicking "Review" in the publish dialog opens the empty lesson', {
     tag: ['@live', '@regression', '@known-issue'],
     annotation: requirement('REQ-PUBLISH'),
   }, async ({ page, uniqueCourseName, cleanup }) => {
     test.fail(true, 'Known product issue, reported privately.');
     await createScratchCourse(page, uniqueCourseName('publish-review-link'), cleanup);
     const builder = new CourseBuilderPage(page);
+
+    await test.step('first lesson has content, a second lesson is empty', async () => {
+      await builder.renameLesson('Untitled lessons', 'Lesson with content');
+      await builder.openLesson('Lesson with content');
+      await builder.addTextBlock('Some content.');
+      await builder.addLesson(0, 'Empty lesson');
+      // Adding a lesson opens it; go back to the first so the click has to move to the empty one.
+      await builder.openLesson('Lesson with content');
+    });
+
     const dialog = await builder.openPublishDialog();
-    const href = await dialog.getByRole('link', { name: 'Review' }).getAttribute('href');
-    await dialog.getByRole('button', { name: 'Cancel' }).click();
-    await oracle('review-link-resolves', async () => {
-      const response = await page.request.get(href!);
-      expect(response.status(), `GET ${href}`).toBeLessThan(400);
+    await expect(dialog.getByText(/Review empty content/i)).toBeVisible();
+
+    await test.step('click "Review", as a person would', () => dialog.getByRole('link', { name: 'Review' }).click());
+
+    await oracle('empty-lesson-opened', async () => {
+      await expect(dialog).toBeHidden();
+      await expect(builder.frame.getByRole('button', { name: 'Edit lesson title: Empty lesson', exact: true })).toBeVisible({ timeout: 10_000 });
     });
   });
 });
