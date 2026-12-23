@@ -7,7 +7,8 @@
       "outcome": "passed",
       "durationMs": 19046,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": []
     },
     {
       "title": "CUJ-5 AI failure: error shown, prompt kept, nothing created, retry works",
@@ -15,7 +16,10 @@
       "outcome": "passed",
       "durationMs": 5677,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-AI-FAILURE"
+      ]
     },
     {
       "title": "course name boundaries: limits that are handled well",
@@ -23,7 +27,10 @@
       "outcome": "passed",
       "durationMs": 61825,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-NAME-BOUNDARY"
+      ]
     },
     {
       "title": "CUJ-1 create a course with AI: the saved curriculum equals the preview",
@@ -31,7 +38,10 @@
       "outcome": "passed",
       "durationMs": 47015,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-CREATE-AI"
+      ]
     },
     {
       "title": "a 20,000-character description still builds a well-formed outline",
@@ -39,7 +49,10 @@
       "outcome": "passed",
       "durationMs": 22394,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-DESCRIPTION-BOUNDARY"
+      ]
     },
     {
       "title": "CUJ-4 input validation › empty title and description are rejected without calling the AI",
@@ -47,7 +60,10 @@
       "outcome": "passed",
       "durationMs": 2324,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
     },
     {
       "title": "CUJ-4 input validation › a title without a description is rejected",
@@ -55,7 +71,10 @@
       "outcome": "passed",
       "durationMs": 2147,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-VALIDATION"
+      ]
     },
     {
       "title": "CUJ-9 create a course with AI using only the keyboard",
@@ -63,7 +82,10 @@
       "outcome": "passed",
       "durationMs": 30595,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-KEYBOARD-CREATE"
+      ]
     },
     {
       "title": "CUJ-10 create from scratch: a blank course with no AI chapters",
@@ -71,7 +93,10 @@
       "outcome": "passed",
       "durationMs": 26671,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-SCRATCH"
+      ]
     },
     {
       "title": "CUJ-7 reorder lessons by keyboard: the new order persists",
@@ -79,7 +104,10 @@
       "outcome": "passed",
       "durationMs": 27567,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-REORDER"
+      ]
     },
     {
       "title": "CUJ-8 delete a course: it is gone after reload",
@@ -87,7 +115,10 @@
       "outcome": "passed",
       "durationMs": 20544,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-DELETE"
+      ]
     },
     {
       "title": "CUJ-6 lesson content: text added to a lesson is still there after reload",
@@ -95,7 +126,10 @@
       "outcome": "passed",
       "durationMs": 29453,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-LESSON-CONTENT"
+      ]
     },
     {
       "title": "CUJ-3 rebuild before creating: the preview is replaced and no course exists yet",
@@ -103,7 +137,10 @@
       "outcome": "passed",
       "durationMs": 41285,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-REGENERATE"
+      ]
     },
     {
       "title": "saved session opens the admin courses page",
@@ -111,7 +148,10 @@
       "outcome": "passed",
       "durationMs": 3155,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-AUTH-1"
+      ]
     },
     {
       "title": "CUJ-2 update an AI-generated course: edits persist exactly",
@@ -119,7 +159,10 @@
       "outcome": "passed",
       "durationMs": 38382,
       "retries": 0,
-      "knownIssue": false
+      "knownIssue": false,
+      "requirements": [
+        "REQ-UPDATE-OUTLINE"
+      ]
     }
   ],
   "a11y": [

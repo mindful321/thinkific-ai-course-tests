@@ -192,8 +192,30 @@ function rowsOf(data: unknown): Record<string, unknown>[] | undefined {
 }
 
 type EvidenceRun = { where: string; why: string; command: string; commit?: string };
-type PublicRow = Omit<TestRow, 'annotations'>;
+type PublicRow = Omit<TestRow, 'annotations'> & { requirements?: string[] };
 export type EvidenceSummary = { startTime?: number; tests: PublicRow[]; a11y?: { state: string; rules: number }[] };
+
+const requirementsOf = (r: TestRow) =>
+  r.annotations.filter((a) => a.type === 'requirement' && a.description).map((a) => a.description!);
+
+/** Requirement -> tests that cover it, with each test's latest result. Known-issue tests show no title. */
+export function traceabilityTable(rows: (TestRow & { requirements?: string[] })[]) {
+  const byReq = new Map<string, string[]>();
+  for (const r of rows) {
+    for (const req of r.requirements ?? requirementsOf(r)) {
+      const label = r.knownIssue
+        ? 'known product issue (reported privately)'
+        : `${esc(r.title)} <span class="tag">${esc(r.lane)}</span> <span class="${r.outcome}">${r.outcome}</span>`;
+      byReq.set(req, [...(byReq.get(req) ?? []), label]);
+    }
+  }
+  if (!byReq.size) return undefined;
+  const body = [...byReq.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([req, tests]) => `<tr><td><span class="tag">${esc(req)}</span></td><td>${tests.join('<br>')}</td></tr>`)
+    .join('');
+  return `<table><thead><tr><th>Requirement</th><th>Covered by</th></tr></thead><tbody>${body}</tbody></table>`;
+}
 
 /** The sanitised form of a run: nothing but what the public page shows. */
 export function summarize(html: string): EvidenceSummary {
@@ -208,13 +230,14 @@ export function summarize(html: string): EvidenceSummary {
       durationMs: r.durationMs,
       retries: r.retries,
       knownIssue: r.knownIssue,
+      requirements: requirementsOf(r),
     })),
     a11y: a11ySummary(rows),
   };
 }
 
 export function evidenceSection(evidenceDir: string | undefined) {
-  const empty = { html: '<p>No live runs recorded yet.</p>', a11y: undefined as EvidenceSummary['a11y'] };
+  const empty = { html: '<p>No live runs recorded yet.</p>', a11y: undefined as EvidenceSummary['a11y'], rows: [] as TestRow[] };
   if (!evidenceDir || !fs.existsSync(evidenceDir)) return empty;
   const runs = fs
     .readdirSync(evidenceDir, { withFileTypes: true })
@@ -224,6 +247,7 @@ export function evidenceSection(evidenceDir: string | undefined) {
     .reverse();
   const parts: string[] = [];
   let latestA11y: EvidenceSummary['a11y'];
+  let latestRows: TestRow[] = [];
   for (const name of runs) {
     const dir = path.join(evidenceDir, name);
     const meta = readJson<EvidenceRun>(path.join(dir, 'run.json'));
@@ -234,7 +258,10 @@ export function evidenceSection(evidenceDir: string | undefined) {
     }
     const rows: TestRow[] = summary.tests.map((t) => ({ ...t, annotations: [] }));
     const startTime = summary.startTime;
-    if (!parts.length) latestA11y = summary.a11y;
+    if (!parts.length) {
+      latestA11y = summary.a11y;
+      latestRows = rows;
+    }
     const when = startTime ? new Date(startTime).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : name;
     parts.push(`<section class="run">
 <h3>Run of ${esc(when)}</h3>
@@ -244,7 +271,7 @@ ${laneTable(rows)}
 ${testTable(rows)}
 </section>`);
   }
-  return parts.length ? { html: parts.join('\n'), a11y: latestA11y } : empty;
+  return parts.length ? { html: parts.join('\n'), a11y: latestA11y, rows: latestRows } : empty;
 }
 
 function main() {
@@ -266,6 +293,8 @@ function main() {
   const ciRows = rowsFromJsonReport(results);
   const evidence = evidenceSection(arg('evidence'));
   const trace = rowsOf(readJson<unknown>(path.join(ciDir, 'report-data/traceability.json')));
+  // Live runs first, then this CI run (offline checks).
+  const traceHtml = trace ? genericTable(trace) : traceabilityTable([...evidence.rows, ...ciRows]);
   const matrix = matrixDir ? rowsOf(readJson<unknown>(path.join(matrixDir, 'kill-matrix.json'))) : undefined;
   const a11y = evidence.a11y ?? a11ySummary(ciRows);
 
@@ -313,7 +342,7 @@ ${laneTable(ciRows)}
 ${matrix ? genericTable(matrix) : '<p>Not run yet.</p>'}
 
 <h2>Traceability</h2>
-${trace ? genericTable(trace) : '<p>Not built yet.</p>'}
+${traceHtml ?? '<p>No requirement ids recorded yet; see the traceability table in the README.</p>'}
 </body></html>
 `;
   fs.writeFileSync(path.join(out, 'index.html'), html);

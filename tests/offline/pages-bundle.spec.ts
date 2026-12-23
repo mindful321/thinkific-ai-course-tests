@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { rowsFromHtmlReport, testTable, a11ySummary, laneCounts, summarize } from '../../scripts/build-pages-bundle';
+import { rowsFromHtmlReport, testTable, a11ySummary, laneCounts, summarize, traceabilityTable } from '../../scripts/build-pages-bundle';
 import { zip } from './zip-helper';
 
 // A fake Playwright HTML report: the real format embeds a base64 zip of JSON files.
@@ -12,7 +12,10 @@ function fakeHtmlReport() {
         title: 'CUJ-1 create a course',
         projectName: 'live',
         outcome: 'expected',
-        annotations: [{ type: 'a11y', description: 'outline-empty: 2 rules failed; nodes by impact {}' }],
+        annotations: [
+          { type: 'requirement', description: 'REQ-CREATE-AI' },
+          { type: 'a11y', description: 'outline-empty: 2 rules failed; nodes by impact {}' },
+        ],
         results: [{ retry: 0, duration: 30_000, errors: [] }],
       },
       {
@@ -20,7 +23,7 @@ function fakeHtmlReport() {
         path: ['CUJ-4 input validation'],
         projectName: 'live',
         outcome: 'expected',
-        annotations: [{ type: 'finding', description: 'PLANTED-FINDING-DETAIL' }, { type: 'fail' }],
+        annotations: [{ type: 'requirement', description: 'REQ-VALIDATION' }, { type: 'finding', description: 'PLANTED-FINDING-DETAIL' }, { type: 'fail' }],
         results: [{ retry: 0, duration: 5_000, errors: [{ message: 'Received https://planted-school.example.test/manage' }] }],
       },
       {
@@ -68,5 +71,15 @@ test.describe('Pages bundle: public summary of live runs', { tag: ['@offline'] }
     expect(text).not.toContain('annotations');
     expect(text).toContain('"knownIssue":true');
     expect(text).not.toContain('title-only create makes nothing');
+  });
+
+  test('traceability maps requirements to tests without naming known issues', async () => {
+    const summary = summarize(fakeHtmlReport());
+    expect(summary.tests[0].requirements).toEqual(['REQ-CREATE-AI']);
+    const html = traceabilityTable(summary.tests.map((t) => ({ ...t, annotations: [] })))!;
+    expect(html).toContain('REQ-CREATE-AI');
+    expect(html).toContain('REQ-VALIDATION');
+    expect(html).toContain('known product issue (reported privately)');
+    expect(html).not.toContain('title-only create makes nothing');
   });
 });
